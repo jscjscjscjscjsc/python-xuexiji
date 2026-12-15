@@ -1,160 +1,29 @@
-# PyMaster — 3D Python 编程学习平台
+# PyMaster · AI 互动学习空间
 
-PyMaster 是面向 Python 初学者的本地互动学习平台，包含 44 个章节、439 个知识点、章节 CG、AI 助教、在线练习、知识星海与学习进度追踪。
+[访问官网](https://jscjscjscjscjsc.github.io/python-xuexiji/) · [下载 Windows 即用版](https://github.com/jscjscjscjscjsc/python-xuexiji/releases/latest/download/PyMaster-Windows-x64.zip) · [下载源码](https://github.com/jscjscjscjscjsc/python-xuexiji/releases/latest/download/PyMaster-source.zip)
 
-在线展示：[GitHub Pages](https://jscjscjscjscjsc.github.io/py-master/)
+将 Windows x64 即用版完整解压到可写目录，双击 `0-启动PyMaster.bat`。包内自带 Python 3.12 和课程依赖，浏览器自动打开本机地址。关闭终端窗口可以停止服务。请勿把开发服务直接暴露到公网。
 
-## 先把代码拿到本地
+![学习空间](docs/launch/home.webp)
 
-整个仓库 92MB，其中 65MB 是 `docs/`——在线演示站的导出副本，跟能不能跑起来无关。
-**完整 `git clone` 在国内经常中途断连**（实测：跑到 280 秒仍然 `unexpected disconnect`）。
-按目的选一条，别硬刚：
+## 《从 Python 到 Agent 开发》
 
-**① 只想跑起来 / 只想读代码 → 下压缩包，15MB**
+这是书架里的一本系统教材，共 36 章、244 个知识点。前两个阶段按学习进度推进，只有第三阶段按天安排。
 
-<https://github.com/jscjscjscjscjsc/python-xuexiji/releases/latest/download/PyMaster-source.zip>
+- Python 基础 14 章，从输入与判断，到字典、函数、工具、状态、调试和异步。
+- Agent 后端基础 6 章，跟着一笔订单理解接口、幂等、权限和故障恢复。
+- Agent 中级 16 天，涵盖模型与提示词、上下文、工具、MCP、两天 RAG、LangChain、LangGraph、人工审批和评测。
 
-解压即用，双击 `0-启动PyMaster.bat`。这个包不含 `docs/`，其余与 `main` 一致。
+进入第三阶段任意一课，用模拟订单 A17、A18、A19、A20 观察工作流。项目只生成内存中的模拟回执，不连接真实支付。见 [order_agent.py](order_agent.py)。
 
-**② 想提 PR → 稀疏克隆，先只拉骨架**
+## 开发者运行
 
-```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/jscjscjscjscjsc/python-xuexiji.git
-cd python-xuexiji
-git sparse-checkout set data static templates tools
+使用 Python 3.12，在项目目录下执行以下 PowerShell 命令。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe launch_local.py
 ```
 
-`--filter=blob:none` 只下载目录树，checkout 时按需取文件；`sparse-checkout set`
-那行决定你要哪些目录。上面这套实测：骨架 6 秒、取目录 11 秒、落地 37MB，
-拿来就能跑。之后想看演示站，随时补：`git sparse-checkout add docs`。
-
-**③ 网络够好、要完整仓库**
-
-```bash
-git clone --depth 1 https://github.com/jscjscjscjscjsc/python-xuexiji.git
-```
-
-**④ 克隆卡在 `Receiving objects` 不动 → 换镜像前缀**
-
-```bash
-git clone --depth 1 https://ghfast.top/https://github.com/jscjscjscjscjsc/python-xuexiji.git
-```
-
-`ghfast.top` / `gh-proxy.com` / `ghproxy.net` 这类前缀只代理下载，不影响推送；
-提 PR 时把 remote 换回 `github.com` 原地址即可。
-
-## 本地启动
-
-**Windows 用户双击 `0-启动PyMaster.bat` 就够了**——这是唯一的入口。
-首次启动会自动准备运行环境（约 1 分钟），之后秒开，浏览器自动打开
-<http://127.0.0.1:5000>。
-
-然后分两步完成初始化：
-
-1. **创建本地账号**：用户名 + 密码。不需要邮箱、不联网，密码只存在
-   `data/users.json`；登录一次后一年内自动记住，一台电脑可以存多个账号
-   （点头像即可切换），头像可上传照片或选表情。
-2. **接入大模型**：在向导第二步填 Base URL / 模型名 / API Key，点「测试连接」。
-   支持任何 OpenAI 兼容接口（火山方舟、DeepSeek、硅基流动、通义千问、本地 Ollama）。
-   不填也能用：课程正文、练习、刷题、判题都能离线跑，只有 AI 答疑与讲解生成需要模型。
-
-> 第一次打开会先放一部约一分钟的**开场引导 CG**（Python 的来历 → Python 之禅 →
-> Guido 本人 → AI 时代它为什么是第一语言 → 启程）。可以跳过（右上角或 `Esc`），
-> 看过一次之后不再自动重放；想再看可以走登录页左下角，或登录后头像面板里的
-> 「重看开场 CG」。直接访问 `/intro?ch=3` 还能跳到指定某一幕。
-
-配置写入本机 `.env`，账号数据在 `data/`，两者都已被 `.gitignore` 排除，不会上传 GitHub。
-**不要把 Key 写进源码、截图、Issue 或提交记录。**
-
-从命令行启动（开发用）：
-
-```bash
-python -m pip install -r requirements.txt
-python app.py
-```
-
-需要重新配置模型时，删掉本机 `.env` 后重启，会在向导第二步重新填写。
-
-## 主要功能
-
-- **开场引导 CG**：五幕实时 3D 短片（粒子双蛇 / 禅之碑林 / 全息龟叔 / 语言大竞赛 / 启程），
-  可滚动推进、可跳过，竖直章节导航、鼠标水流涟漪、横向 3D 卡片
-- **全站氛围层**：星云 / 星野 / 孢子 / 水波 / 暗角 / 噪点六层叠加，按页面主题配色
-  （深海、深空、绢本、冷工作台），纯程序化绘制、零图片素材、自动降档
-- 44 章 Python 课程（基础 → 数据分析 → Web → AI 应用）、439 个知识点
-- 212 道教材练习 + 256 道刷题题库（含 86 道西科大 823 考研与操作系统专项）
-- 每个知识点一节 5 分钟图文讲解（大模型写分镜、本地程序化作图、edge-tts 配音）
-- 星辰教练多会话答疑、刷题中心的 Jupyter 式分块运行与在线判题
-- AI Master 风格的双层 3D 知识星海、修行阁（法相 / 神功 / 装备 / 试炼）
-- 修为等级体系、学习仪表盘、错题分类、思维导图
-- 桌面端与移动端自适应，断网可用（前端库已全部本地化）
-
-## 在线演示站
-
-<https://jscjscjscjscjsc.github.io/py-master/>
-
-课程正文、练习与解析、讲解样例（有图有声）、星海图、术语表都能直接看。
-AI 答疑、账号进度、在线判题需要后端，演示站会给出明确提示——不会假装能用。
-
-静态站点位于 `docs/`，由平台自身页面导出：
-
-```bash
-python build_static_docs.py            # 默认带 8 节讲解样例
-python build_static_docs.py --samples 20
-```
-
-仓库 Pages 来源设置为 `main` 分支的 `/docs` 目录。
-绑定自定义域名见 [上线操作手册.md](上线操作手册.md) 第八节。
-
-## 分发给别人用（本地完整版）
-
-```bash
-python tools/make_release.py           # 产出 dist/PyMaster_教学平台.zip（约 72MB）
-python tools/make_release.py --lite    # 不含 pandas/matplotlib，体积小一半
-```
-
-压缩包自带嵌入式 Python 与全部依赖 wheel，对方**不需要装 Python、不需要联网**：
-解压 → 双击 `0-启动PyMaster.bat` → 浏览器自动打开。首次启动约 1 分钟，之后秒开。
-
-第一次启动时批处理会自己解开随包 Python（用 Windows 自带的 tar / PowerShell，
-不依赖系统里有没有 Python），再用 `vendor/wheels` 离线装好依赖。
-所以哪怕对方电脑上一个 Python 都没有，也能跑起来。
-
-## 部署上线
-
-**30 人以内、手机和电脑都要能用的完整版上线，走这一条**——
-买一台香港/新加坡的轻量服务器，一条命令推上去：
-
-```bash
-python tools/deploy_server.py --host root@你的服务器IP --domain 你的域名
-```
-
-完整步骤、成本、以及"出问题先看这里"的故障表，见
-[上线操作手册.md](上线操作手册.md)。要点：
-
-- 服务器选 **2核4G**（判题要 fork 子进程跑 pandas，2G 会 OOM）
-- 节点选 **香港/新加坡**（免备案、当天可用，国内访问 30–80ms）
-- 一定要设**访问口令**，仓库里的 Caddy 配置默认就开着
-- 讲解配图与口播（约 1.4GB）不在仓库里，靠部署脚本从你本机一起上传
-
-只想要一个能给人看的站点，不用买服务器：
-<https://jscjscjscjscjsc.github.io/py-master/>（`docs/` 目录导出的静态站）。
-
-⚠️ 判题会无沙箱执行任意代码。要么套口令只给班里用，要么设
-`PYMASTER_ALLOW_CODE_EXEC=0` 关掉在线运行，详见操作手册第三节。
-
-## 安全说明
-
-- `.env`、运行时用户数据、AI 用量数据和本地密钥均不会提交。
-- 豆包 TTS 凭据通过可选环境变量配置，不再硬编码。
-- 免费额度与计费状态以模型平台控制台为准。
-
-## 技术要求
-
-- Python 3.9+
-- 支持 WebGL 的现代浏览器
-- Flask 2.3+
-
-## 许可证
-
-MIT
+[版本说明与功能边界](RELEASE-v2.md) · [贡献说明](CONTRIBUTING.md) · [许可](LICENSE)

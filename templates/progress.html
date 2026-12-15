@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/music.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/training.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/atmosphere.css') }}">
-</head>
+{% if request.args.get('embed')=='1' %}<link rel="stylesheet" href="/static/css/embed.css">{% endif %}</head>
 <body class="workbench-page">
 
 <header class="wb-top">

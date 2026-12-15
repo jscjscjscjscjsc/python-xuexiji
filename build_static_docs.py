@@ -29,7 +29,7 @@ from pathlib import Path
 import app as pymaster
 
 ROOT = Path(__file__).resolve().parent
-DOCS = ROOT / 'docs'
+DOCS = ROOT / 'dist' / 'static-demo'
 
 # 样例优先挑"基础篇开头 + AI 篇"这类最能说明问题的知识点
 SAMPLE_PRIORITY = [
@@ -44,6 +44,10 @@ STATIC_HTML_REPLACEMENTS = {
     'href="/dashboard"': 'href="index.html"',
     'href="/playground"': 'href="playground.html"',
     'href="/canvas"': 'href="canvas.html"',
+    'href="/canvas/freehand"': 'href="canvas-freehand.html"',
+    'data-url="/canvas"': 'data-url="canvas.html"',
+    'data-canvas="/canvas"': 'data-canvas="canvas.html"',
+    'href="/intro"': 'href="intro.html"',
     'href="/stars"': 'href="stars.html"',
     "window.location.href='/canvas'": "window.location.href='canvas.html'",
     # 开场 CG 在静态站上也要能播完：把它的出口从后端路由换成导出的首页
@@ -314,6 +318,7 @@ def build(samples=8):
     write_page(client, '/intro', 'intro.html')
     write_page(client, '/stars', 'stars.html')
     write_page(client, '/canvas', 'canvas.html')
+    write_page(client, '/canvas/freehand', 'canvas-freehand.html')
     write_page(client, '/playground', 'playground.html')
     write_page(client, '/training', 'training.html')
     # 刷题页额外挂两个静态专用脚本：

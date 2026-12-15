@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ chapter.title }} · PyMaster</title>
+<link rel="stylesheet" href="/static/css/studio.css"><link rel="stylesheet" href="/static/css/md_content.css">
+<link rel="stylesheet" href="/static/vendor/codemirror/lib/codemirror.min.css"><link rel="stylesheet" href="/static/vendor/codemirror/theme/material-darker.min.css">
+<link rel="stylesheet" href="/static/css/guide.css">
+</head>
+<body>
+<header><div class="bar wrap"><a class="brand" href="/dashboard">PyMaster</a><a href="/dashboard#course">课程目录</a><a href="/stars?stage={{chapter.stage_id}}">3D 星图</a><a href="/dashboard#board">教学画布</a><a href="/dashboard#lab">实验室</a></div></header>
+<main class="wrap">
+<div class="introLine"><small>阶段 0{{chapter.stage_id}}　/　{{chapter.stage}}　·　{{'DAY' if chapter.stage_id==3 else '第'}} {{ '%02d'|format(chapter.stage_order) }}{{' 章' if chapter.stage_id!=3 else ''}}</small>
+<h1>{{chapter.title}}</h1><p>{{chapter.description}}</p></div>
+<section class="concept"><div class="heading"><h2>概念认知</h2><small>选择节点，定位知识点</small></div>
+<div class="branches"><strong>{{chapter.title}}</strong><div class="leaves">
+{% for k in chapter.knowledge_points %}<a href="#kp-{{loop.index}}" class="{{'locked' if not access[loop.index0] else ''}}"><small>{{'%02d'|format(loop.index)}}</small>{{k.title}}</a>{% endfor %}
+</div></div></section>
+<section class="lead"><h2>本章导学</h2><p>{{chapter.guide}}</p><p><b>交付目标</b>　{{chapter.deliverable}}</p>
+{% if chapter.stage_id==3 %}<small>建议 6 小时　·　概念与推演 2 小时　/　动手实现 2 小时　/　测试与复盘 2 小时</small>{% for label,task in chapter.schedule %}<p><b>{{label}}</b>　{{task}}</p>{% endfor %}{% endif %}</section>
+{% for k in chapter.knowledge_points %}
+{% set i=loop.index0 %}
+<section class="point" id="kp-{{loop.index}}" data-index="{{i}}" {% if not access[i] %}data-locked="true"{% endif %}>
+<details {% if i==0 and access[i] %}open{% endif %}>
+<summary><small>{{'%02d'|format(loop.index)}}</small>{{k.title}}<span>{{'已掌握' if (chapter.id|string ~ '_' ~ i|string) in completed else '展开'}}</span></summary>
+<div class="lessonContent">
+<div class="md-content">{{k.content|safe}}</div>
+<div class="practice"><small>随堂练习　/　{{'%02d'|format(loop.index)}}</small><p>{{k.check}}</p>
+{% if k.lab or k.sample %}<button class="primary" data-lab="k{{i}}">打开编译器</button>{% else %}<textarea aria-label="我的回答" placeholder="用自己的话作答，自动保存"></textarea><button class="assess">AI 检查答案</button><div role="status"></div>{% endif %}
+<details><summary>对照思路</summary><p>{{k.answer}}</p></details>
+<button class="complete">已掌握，继续学习 →</button></div>
+</div></details><div class="gate">先完成上一知识点，或在账户设置中开启全部解锁。</div>
+</section>
+{% endfor %}
+{% if chapter.stage_id==3 %}
+<section class="demo"><small>LANGCHAIN × LANGGRAPH</small><h2>订单售后 Agent · 项目演练</h2>
+<p>试试 A17 正常、A18 超期、A19 非本人、A20 定制品。这里只生成模拟申请，不涉及真实交易。</p>
+<div class="line"><input id="query" value="我想退货，订单是 A17" maxlength="280" aria-label="客户请求"><button id="simulate" class="primary">运行工作流</button></div>
+<label><input id="model" type="checkbox"> 用平台模型提取意图，关闭时按演示编号查询</label>
+<div id="trace" aria-live="polite"></div>
+<details><summary>对照项目源码 · order_agent.py</summary><pre>{{project}}</pre></details></section>
+{% endif %}
+{% if chapter.references %}<div class="sources"><b>官方资料</b>{% for name,url in chapter.references %}<a target="_blank" rel="noopener" href="{{url}}">{{name}} ↗</a>{% endfor %}</div>{% endif %}
+<section id="questions"><h2>章末练习 <small>{{chapter.exercises|length}} 题</small></h2>
+{% for e in chapter.exercises %}
+<div class="exam"><small>练习 {{loop.index}}</small><div class="md-content">{{ e.question_html|safe if e.question_html else e.question }}</div>
+{% if e.code_starter or e.type=='code' %}<button class="primary" data-lab="q{{loop.index0}}">打开编译器</button>{% endif %}
+{% if not e.solution %}<textarea aria-label="章末作答" placeholder="写下答案或解释"></textarea><button class="assess">AI 检查答案</button><div role="status"></div>{% endif %}
+{% if e.reference or e.explanation %}<details><summary>查看解析</summary>{% if e.solution %}<pre>{{e.reference}}</pre>{% else %}<div class="md-content">{{(e.reference or e.explanation)|safe}}</div>{% endif %}</details>{% endif %}</div>
+{% endfor %}</section>
+<footer>{% if previous %}<a href="/chapter/{{previous.id}}">← 上一章</a>{% endif %}<a href="?view=full">原版阅读与笔记</a>{% if following %}<a href="/chapter/{{following.id}}">下一章 →</a>{% endif %}</footer>
+</main>
+<dialog id="runner"><div class="heading"><h2>Python 随堂实验</h2><button id="dismiss">关闭 ×</button></div><p id="problem"></p>
+<textarea id="editor"></textarea><div id="lint" role="status"></div>
+<div class="line"><button id="execute" class="primary">▷ 运行并检验</button><button id="help">AI 诊断</button><button id="reset">恢复题面</button></div>
+<pre id="result"></pre><div id="advice" role="status"></div></dialog>
+<script id="lessonData" type="application/json">{{ lesson_data|tojson }}</script>
+<script src="/static/vendor/three.min.js"></script><script src="/static/vendor/codemirror/lib/codemirror.min.js"></script><script src="/static/vendor/codemirror/mode/python/python.min.js"></script>
+<script src="/static/js/lesson.js"></script><script src="/static/js/guide.js"></script>
+</body></html>

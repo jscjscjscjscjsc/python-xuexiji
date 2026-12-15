@@ -55,7 +55,7 @@ EXCLUDE_FILES = {
     'deploy/review-compose.yml', 'deploy/entrypoint.py', 'deploy/.env.example',
     'runtime/python-path.txt',
 }
-KEEP_SUFFIX = {'.py', '.json', '.txt', '.md', '.js', '.mjs', '.css', '.html', '.png',
+KEEP_SUFFIX = {'.webp', '.wasm', '.py', '.json', '.txt', '.md', '.js', '.mjs', '.css', '.html', '.png',
                '.jpg', '.jpeg', '.svg', '.mp3', '.ico', '.woff', '.woff2', '.ttf',
                '.bat', '.sh', '.toml', '.cfg', '.example', '.yml', '.yaml'}
 
@@ -127,6 +127,10 @@ def should_keep(path: Path, with_audio: bool) -> bool:
         return False
     if path.name == '.env':
         return False                          # 你的密钥绝不能进包
+    if rel.startswith('static/vendor/pyodide/') and (path.suffix == '.whl' or path.name == 'python_stdlib.zip'):
+        return True
+    if rel == 'static/vendor/monaco-editor/LICENSE':
+        return True
     if path.suffix.lower() not in KEEP_SUFFIX and path.name not in ALLOWED_ROOT_BATS:
         return False
     return True

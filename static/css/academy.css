@@ -1,0 +1,54 @@
+.courseOptions,.courseOptions label,#jobBar,#jobState,#attachment{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#b7c9df;font-size:13px}
+.courseOptions{margin:8px 0 18px}.courseOptions select{font-size:13px;max-width:43%}.courseOptions label{gap:4px;cursor:pointer}
+.courseOptions input{accent-color:#449fff}
+#attachment{margin-bottom:12px;overflow-wrap:anywhere}
+#jobBar{padding:10px 0}#jobBar button:first-child,#attachment button{color:#88d6ff}
+#jobState{padding:12px 24px;border-bottom:1px solid var(--line);background:#0a1427}
+.smallBtn,#jobState button,#jobBar button.smallBtn{padding:6px 12px;color:#b7dfff;font-size:13px}
+#outlineItems h4{margin:14px 10px 6px;color:#c1d9f6;font-size:14px}
+#outlineItems button{font-size:14px;padding:10px;overflow-wrap:anywhere}
+#outlineItems .waiting:not(.selected){color:#8796ac;border-left:2px dashed #3f5371;border-radius:0}
+#spread aside{max-height:72dvh;overflow:auto;position:sticky;top:66px;align-self:start}
+#spread .writing{grid-column:2/-1;min-height:55vh;padding:36px 6%}
+#pendingText{margin:20px 0}
+#spread article h3{margin-top:22px}
+#spread article pre{max-width:100%;overflow:auto;overflow-wrap:anywhere}
+#resources{margin:24px 0}
+.photo img{display:block;width:100%;max-height:325px;object-fit:contain;border-radius:10px;margin-bottom:10px}
+.photo a{display:inline;color:#97d6ff}
+.photo figcaption{font-size:12px;overflow-wrap:anywhere}
+.photo button,.inlineLink,.video summary{color:var(--blue);font-size:14px;margin:12px 0}
+.video{padding:14px 0;border-top:1px solid var(--line);margin-top:18px}
+.video .row{text-align:left;overflow-wrap:anywhere;color:#c7dcff}
+.screen iframe{border:none;width:100%;aspect-ratio:16/9;border-radius:12px}
+.assetInput{width:100%;font-size:14px}
+.labTools{margin-bottom:20px;font-size:14px;gap:9px}
+.labTools button{background:#142443}
+#kernel{margin-left:auto;color:#8cd7ff}
+.labGrid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(245px,1fr);gap:20px;align-items:start}
+.sideLab{position:sticky;top:15px;max-height:90dvh;overflow:auto}
+#vars{font:14px/1.8 Consolas,monospace;overflow-wrap:anywhere;border-bottom:1px solid var(--line);margin-bottom:18px;padding-bottom:18px;color:#b6cae8}
+#vars b{color:#78dcff}
+.cell{margin-bottom:16px;padding:12px 15px}
+.cell .line{margin:3px 0 10px;font-size:14px;color:#9bdcff}
+.cell textarea{font:15px/1.7 Consolas,monospace;background:#070d1b;min-height:110px;padding:12px}
+.codeHost,.cell .CodeMirror{overflow:hidden;border-radius:10px;margin-bottom:10px}
+.cell .CodeMirror{height:150px;font-size:14px}
+.codeHost:empty,.cell pre:empty{display:none}
+.cell pre{margin:8px 0 0;padding:14px;color:#87e5be;max-height:350px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Consolas,monospace}
+.cell pre.bad{color:#ffb5a5}.cell iframe{width:100%;height:260px;border:0;background:white}
+#analysis{white-space:pre-wrap}
+#reader .readerBar{min-height:65px}
+@media(max-width:1050px){#spread aside{position:static;max-height:none;overflow:auto}#outlineItems{display:flex;align-items:center}#outlineItems h4{white-space:nowrap;margin:0 8px}#spread .writing{grid-column:1/-1}}
+@media(max-width:850px){.labGrid{display:block}.labTools{font-size:12px}.sideLab{position:static;max-height:none}#kernel{margin:0}.labTools button{padding:8px}#jobState{padding:10px 15px}.courseOptions{gap:8px;font-size:12px}.courseOptions select{font-size:12px}.intro{padding-top:24px}.hero{background-position:68% bottom}.courseOptions{margin-bottom:12px}#spread .writing{padding:16px}.readerBar strong{max-width:42vw}}
+@media(max-width:365px){.courseOptions{gap:5px}.courseOptions select{max-width:36%}}
+.diagramControls{margin-top:12px;color:#9cccf9;font-size:13px;gap:10px}
+.diagramControls input{flex:1;min-width:45px;accent-color:#579fff}
+.paused svg *{animation-play-state:paused!important}
+.notes{margin:24px 0;color:#97ceff}
+.notes textarea{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;color:white}
+#spread article .katex{white-space:normal}
+#spread article{overflow-wrap:anywhere}
+#reader #jobState{font-size:13px}
+@media(max-width:450px){.intro .ideas{gap:6px}.intro .ideas button{padding:4px 8px}}
+

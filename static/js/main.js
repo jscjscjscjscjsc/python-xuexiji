@@ -1365,7 +1365,7 @@ function mindmapReset(){if(mindmapInstance)mindmapInstance.fit();}
 function mindmapExpandAll(){if(mindmapInstance){mindmapInstance.setData(mindmapInstance.state.data);mindmapInstance.fit();}}
 function mindmapCollapseAll(){if(!mindmapInstance)return;const cn=(n)=>{if(n.c){n.p={...n.p,f:true};n.c.forEach(cn);}};try{const d=JSON.parse(JSON.stringify(mindmapInstance.state.data));d.p={...d.p,f:true};if(d.c)d.c.forEach(cn);mindmapInstance.setData(d);}catch(e){}}
 
-// ==================== JJ老师 AI Chat ====================
+// ==================== 咕嘎 AI Chat ====================
 let jjCodeContext = '';
 function toggleJJChat(){const o=document.getElementById('jj-chat-overlay');if(o)o.classList.toggle('active');if(o&&o.classList.contains('active')){setTimeout(()=>document.getElementById('jj-input').focus(),200);loadAIQuota();}}
 function askJJAboutExercise(question){jjCodeContext=question;const o=document.getElementById('jj-chat-overlay');if(o)o.classList.add('active');const i=document.getElementById('jj-input');if(i){i.value='这道题我不太懂，能帮我分析一下吗？';i.focus();}loadAIQuota();}
@@ -1442,9 +1442,31 @@ async function streamJJAnswer(payload, handlers) {
   } finally { clearTimeout(timer); }
 }
 
+function openJJTeachingCanvas(question) {
+  const entry = document.getElementById('jj-open-canvas');
+  if (!entry) return;
+  const handoff = {
+    question: question || document.getElementById('jj-input').value.trim(),
+    chapter: typeof CHAPTER_TITLE !== 'undefined' ? CHAPTER_TITLE : '',
+    path: location.pathname
+  };
+  try { sessionStorage.setItem('pymaster.canvas.handoff', JSON.stringify(handoff)); }
+  catch (error) {
+    if (handoff.question) {
+      showToast('浏览器无法转交输入。可打开画布后重新输入。', 'error');
+      return;
+    }
+  }
+  window.location.assign(entry.dataset.url);
+}
+
 async function sendJJMessage() {
   const input=document.getElementById('jj-input'), btn=document.getElementById('jj-send-btn'), messages=document.getElementById('jj-messages'), typing=document.getElementById('jj-typing');
   const question=input.value.trim(); if(!question || btn.disabled) return;
+  if (/^(?:\/画布|\/draw)(?=\s|[:：]|$)|(?:用|在|打开|放到|生成|做成|请用).{0,6}(?:教学)?画布|画出来|(?:画|生成).{0,12}(?:流程图|原理图|示意图|递归树)|帮我(?:画|构图)/i.test(question)) {
+    openJJTeachingCanvas(question);
+    return;
+  }
   const user=document.createElement('div'); user.className='msg user'; user.textContent=question; messages.appendChild(user);
   const reply=document.createElement('div'); reply.className='msg jj'; reply.setAttribute('aria-live','polite'); reply.textContent='正在思考…'; messages.appendChild(reply);
   input.value=''; btn.disabled=true; typing.style.display='none';
@@ -1949,7 +1971,7 @@ function closeScoreOverlay() {
   document.querySelectorAll('.confetti-piece').forEach(function(el) { el.remove(); });
 }
 
-// ── JJ老师 for Code Editor ──
+// ── 咕嘎 for Code Editor ──
 async function askJJAboutCode() {
   const output = document.getElementById('code-ex-output');
   const jjArea = document.getElementById('code-ex-jj-area');
@@ -1958,7 +1980,7 @@ async function askJJAboutCode() {
 
   // 代码要从 CodeMirror 实例取：它替换了 #code-ex-editor，那个 textarea 已隐藏且不再同步
   const code = codeMirrorEditor ? codeMirrorEditor.getValue().trim() : '';
-  if (!code) { showToast('请先编写代码再请教JJ老师', 'error'); return; }
+  if (!code) { showToast('请先编写代码再请教咕嘎', 'error'); return; }
 
   // Get output text, stripping HTML tags
   const outputText = output ? output.textContent?.trim() || '（还没运行过）' : '（还没运行过）';
@@ -1966,7 +1988,7 @@ async function askJJAboutCode() {
   const context = '【学生代码】\n```python\n' + code + '\n```\n【运行输出】\n' + outputText;
 
   jjArea.style.display = 'block';
-  jjContent.innerHTML = '<div style="color:var(--text-muted);padding:8px;">⏳ JJ老师正在看你的代码…</div>';
+  jjContent.innerHTML = '<div style="color:var(--text-muted);padding:8px;">⏳ 咕嘎正在看你的代码…</div>';
   jjArea.scrollTop = 0;
 
   await streamJJAnswer({

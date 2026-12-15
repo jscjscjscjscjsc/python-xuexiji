@@ -2,7 +2,7 @@
  * training.js — 刷题中心
  *
  * 两种模式共用一个「代码块运行器」：
- * - 练习模式：选题 → 写代码 → 随时看解析、随时问 JJ老师
+ * - 练习模式：选题 → 写代码 → 随时看解析、随时问 咕嘎
  * - 实战模式：自由组卷 → 逐题作答（可跳过）→ 交卷后才解锁解析 → AI 批卷
  *
  * 三个容易翻车的地方，代码里都做了处理：
@@ -325,7 +325,7 @@ const Training = {
             ? '<span class="q-pill" style="border-color:rgba(210,153,34,0.5);color:var(--orange)">实战中：交卷后解锁解析</span>'
             : `<button class="wb-btn tiny" id="solution">📖 看解析</button>`}
           <span class="grow"></span>
-          <button class="wb-btn tiny warn" id="ask-ai">🤖 问 JJ老师</button>
+          <button class="wb-btn tiny warn" id="ask-ai">🤖 问 咕嘎</button>
           ${this.examId ? '<button class="wb-btn tiny" id="skip">⏭ 跳过这题</button>' : ''}
           ${this.examId ? '<button class="wb-btn tiny primary" id="next-q">下一题 →</button>' : ''}
         </div>
@@ -549,6 +549,12 @@ const Training = {
         icon = '🧠';
         text = '自动判题是按精确匹配的，所以我又请 AI 复核了一遍逻辑 —— '
              + '它认为这段代码<b>确实没做对</b>：<br>' + this.esc(data.review_reason);
+      } else if (data.check_failed && data.reviewed === false) {
+        // 复核没给出结论（模型偶发抽风/不可用）。别让学生以为 AI 也判他错 ——
+        // 直说"复核这次没成功"，并给一句可操作的下一步。
+        text = '代码能跑通，但结果没满足题目要求。看看下面的断言提示——它告诉你哪一项对不上。'
+             + '<br><span style="opacity:.75">（我试着请 AI 复核逻辑，这次没拿到结论，'
+             + '想要它再看一眼就再点一次「提交判题」。）</span>';
       } else if (data.check_failed) {
         text = '代码能跑通，但结果没满足题目要求。看看下面的断言提示——它告诉你哪一项对不上。';
       } else {
@@ -571,12 +577,20 @@ const Training = {
     if (guest) {
       // 游客判题本身是准的，只是没有账本可写。这里必须把话说白，
       // 否则学生看到的是一句「0 星 +0」，只会以为平台坏了。
+      // 复核结论也要带上：那次 AI 调用已经花掉了（见 submit 里的复核分支），
+      // 藏起来等于白花额度，学生也少一次"我其实是写对了"的正反馈。
+      const guestReview = reviewed ? `
+        <div class="review-note">
+          <b>🧠 自动判题没通过，AI 复核后判定逻辑正确</b>
+          ${reviewReason ? `<span>${this.esc(reviewReason)}</span>` : ''}
+        </div>` : '';
       this.panel('settle', '✅ 做对了！', `
         <div class="settle-pop">
           <span class="big">🫥</span>
           <div class="txt">代码满足题目要求，但<b>当前是游客模式，这次成绩不会保存</b>
             ——不计积分、不涨修为、进度也不累计。<br>
             <a href="/login">登录 / 注册</a> 之后再把这题做一遍，就能正常记分了。</div>
+          ${guestReview}
         </div>`);
       this.markExamDot('done');
       if (this.current) this.current.solved = true;
@@ -656,7 +670,7 @@ const Training = {
     if (this.current.blocked_reason) { this.toast(this.current.blocked_reason); return; }
     this.panel('solution', '📖 参考答案与解析', `
       <p style="color:var(--text-secondary);font-size:12.5px">
-        ⚠️ 看答案会失去本题的满星机会——建议先自己想 10 分钟，或者点「问 JJ老师」要个思路。
+        ⚠️ 看答案会失去本题的满星机会——建议先自己想 10 分钟，或者点「问 咕嘎」要个思路。
       </p>
       <h4>参考代码</h4>
       <pre><code>${this.esc(this.current.solution || '')}</code></pre>
@@ -670,7 +684,7 @@ const Training = {
     this.setBusy(true, '判题中…');
     const lastOut = document.querySelector('.cell-out.show');
     this.usedAi[this.current.id] = true;
-    const box = this.panel('ai', '🤖 JJ老师正在看你的代码…', '<span class="meta">正在连接…</span>', { closable: true });
+    const box = this.panel('ai', '🤖 咕嘎正在看你的代码…', '<span class="meta">正在连接…</span>', { closable: true });
     const body = document.querySelector('#panel-ai .panel-body');
     let answer = '';
     const controller = new AbortController();
@@ -718,7 +732,7 @@ const Training = {
       clearTimeout(timer);
       this.setBusy(false);
       const head = document.querySelector('#panel-ai .panel-head');
-      if (head) head.childNodes[0].textContent = '🤖 JJ老师';
+      if (head) head.childNodes[0].textContent = '🤖 咕嘎';
     }
   },
 
@@ -935,7 +949,7 @@ const Training = {
           <div class="score-cell"><div class="v" style="color:#ffd980">${stars}/${items.length * 3}</div><div class="k">星级合计</div></div>
         </div>
         <div class="q-toolbar" style="border-radius:10px;position:static">
-          <button class="wb-btn tiny primary" id="exam-review">🤖 让 JJ老师批卷并给建议</button>
+          <button class="wb-btn tiny primary" id="exam-review">🤖 让 咕嘎批卷并给建议</button>
           <span class="grow"></span>
           <button class="wb-btn tiny" id="exam-retry">再组一份</button>
         </div>
@@ -969,14 +983,14 @@ const Training = {
     document.getElementById('exam-retry').addEventListener('click', () => this.renderExamSetup());
     document.getElementById('exam-review').addEventListener('click', () => this.reviewExam());
     if (exam.review) {
-      this.panel('review', '🤖 JJ老师的批卷意见', this.md(exam.review), { closable: false });
+      this.panel('review', '🤖 咕嘎的批卷意见', this.md(exam.review), { closable: false });
     }
   },
 
   async reviewExam() {
     if (!this.exam) return;
-    if (this.exam.review) { this.panel('review', '🤖 JJ老师的批卷意见', this.md(this.exam.review)); return; }
-    this.panel('review', '🤖 JJ老师正在批卷…', '<span class="meta">正在逐题分析你的代码…</span>', { closable: false });
+    if (this.exam.review) { this.panel('review', '🤖 咕嘎的批卷意见', this.md(this.exam.review)); return; }
+    this.panel('review', '🤖 咕嘎正在批卷…', '<span class="meta">正在逐题分析你的代码…</span>', { closable: false });
     const body = document.querySelector('#panel-review .panel-body');
     let text = '';
     const controller = new AbortController();
@@ -1005,7 +1019,7 @@ const Training = {
         if (chunk.done) break;
       }
       if (!text) body.innerHTML = '<span class="meta">模型没有返回内容，稍后再试。</span>';
-      else { this.exam.review = text; const head = document.querySelector('#panel-review .panel-head'); if (head) head.childNodes[0].textContent = '🤖 JJ老师的批卷意见'; }
+      else { this.exam.review = text; const head = document.querySelector('#panel-review .panel-head'); if (head) head.childNodes[0].textContent = '🤖 咕嘎的批卷意见'; }
     } catch (error) {
       body.innerHTML = '<span style="color:var(--red)">'
         + this.esc(error.name === 'AbortError' ? '批卷超时，请重试。' : error.message) + '</span>';

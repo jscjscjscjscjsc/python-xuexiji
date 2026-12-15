@@ -1,0 +1,26 @@
+:root{color-scheme:dark;--paper:#081326;--surface:#101f37;--ink:#e8f1ff;--muted:#a6b9d4;--line:#284160;--dark:#071227;--green:#77ccff;--lime:#7dd3ff;--bg-primary:#091529;--bg-secondary:#11223d;--text-primary:#e6efff;--text-secondary:#aabcdb}
+body,body.workbench-page{background:#081326!important;color:#e5efff}
+.wb-right a,.wb-brand .spark,.music-dock,.atmosphere-canvas{display:none!important}
+.wb-top,.topbar{background:#0b1930!important}
+.canvas-embedded :is(input,textarea,select){background:#0b1930;color:#e6f2ff}
+.canvas-embedded :is(.panel,.composer,.tool-panel,.editor-card,.history,.canvas-sidebar){background:#102038}
+.canvas-embedded .topbar{display:block}
+.canvas-embedded .topbar .brand,.canvas-embedded .topbar .top-link{display:none}
+.canvas-embedded .topbar .top-inner{justify-content:flex-end;min-height:52px;width:96%}
+.lesson-header h1,.scene-heading h3,.diagram-panel .panel-heading,.visual .scope-label,.lesson-meta,.chapter-count,.bucket .bucket-label,.scene-heading p,.cell-index,.scene .visual-label,#step-count,.step-numbers,.chapters h2,.search-interval,.flow-node>span,.image-card figcaption,.image-card figcaption strong{color:#c2d7f3}
+#lesson-category,.panel-icon,.assistant-mark,.code-symbol,.assistant-button>:last-child{color:#7acfff}
+.visual{background-color:#09162a;background-image:radial-gradient(#77bbff35 1px,transparent 1px)}
+.scope-label,.sequence,.value-cell,.bucket .value-cell,.bucket,.bucket.higher,.bucket.equal,.flow-node,.chapter-button,.formula-card,.lesson-note,.image-card,.player-icon,.neutral,.close-button,.formula-preview,.library-entry,.chat-message,.image-option,.request-samples button,.tool-button,.assistant-button,.top-secondary{background:#12243e;color:#ccdef5;border-color:#304968}
+.value-cell.pivot,.flow-focus,.tool-button[aria-pressed=true],.chapter-button[aria-current=step],.assistant-button:hover,.tool-button:hover:not(:disabled),.chapter-button:hover:not(:disabled){background:#16477d;color:#a6e5ff;border-color:#5097df}
+.value-cell.result-cell,.flow-success{background:#0b494c;color:#70ffe3}
+.active-cell,.bucket-active{outline-color:#5eb9ff}
+.flow-warning{background:#4b3125}
+.code-panel,.code-panel .CodeMirror,.code-panel .CodeMirror-gutters,.editor-area,.code-panel textarea{background:#071123;border-color:#243d60}
+.code-panel .active-code-line,.code-panel .active-code-gutter{background:#193b63}
+.dialog input,.dialog textarea,.dialog select{background:#08162a;color:white}
+.player-play,.top-primary,.dialog .primary{background:#367cee;color:white}
+#step-slider{background:linear-gradient(90deg,#57acf6 var(--progress,0%),#243d60 var(--progress,0%))}
+@media(max-width:720px){.canvas-embedded .topbar .top-inner{display:flex;flex-direction:row;min-height:50px}.top-actions{display:flex;flex-wrap:wrap;gap:6px}.top-actions .button{padding:0 8px}}
+.bucket.equal .bucket-label,.bucket.higher .bucket-label,.empty-value,.bucket-label{color:#b5dafe}
+.dialog .close-button,.dialog .neutral{color:#c5deff}
+

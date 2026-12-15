@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060b17">
+<title>PyMaster · 学习空间</title>
+<link rel="stylesheet" href="/static/css/studio.css">
+<link rel="stylesheet" href="/static/vendor/codemirror/lib/codemirror.min.css"><link rel="stylesheet" href="/static/vendor/codemirror/theme/material-darker.min.css">
+<link rel="stylesheet" href="/static/css/campus.css"><link rel="stylesheet" href="/static/css/academy.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/dashboard"><svg viewBox="0 0 40 40" width="38" aria-hidden="true"><path fill="#498bff" d="M2 10 19 2l18 8-17 9z"/><path fill="#78dfff" d="M2 14l16 8v16L2 29z"/><path fill="#397aff" d="m22 22 15-8v8l-15 8z"/><path fill="#b3eeff" d="m22 33 8-4v5l-8 4z"/></svg>PyMaster</a>
+<nav aria-label="主导航">
+<a href="#home">学习空间</a><a id="library" href="#shelf">我的书架</a><a href="#lab">实验室</a><a href="#classroom">互动课堂</a>
+<details><summary>更多 <i data-i="down"></i></summary><div class="menu">
+<a href="#mentor">AI 导师</a><a href="#map">3D 知识星图</a><a href="#review">复习计划</a><a href="#board">教学画布</a><a href="#training">刷题中心</a><a href="#progress">学习进度</a><a href="/intro">观看开场</a><a href="#account">账户与设置</a>
+</div></details></nav>
+<button id="prefs" aria-label="学习偏好" title="学习偏好"><i data-i="settings"></i></button>
+<a class="account" href="{{ '/login' if username=='guest' else '#account' }}"><i data-i="user"></i>{{ '登录' if username=='guest' else username }}</a>
+</div></header>
+<main id="homeView">
+<section class="hero"><div class="wrap layout">
+<div class="intro">
+<div class="eyebrow"><i data-i="spark"></i> AI 学习智能体</div>
+<h1>今天，想学点<span>什么？</span></h1>
+<p>说出你的目标，生成专属图解课件，一步步学懂。</p>
+<form id="compose">
+<textarea id="topic" required maxlength="800" aria-label="学习目标" placeholder="例如，用动画讲清楚黑洞是怎么形成的…"></textarea>
+<div class="controls"><button type="button" id="styleBtn"><i data-i="compass"></i><b id="mode">引导式学习</b><i data-i="down"></i></button><label><i data-i="time"></i><select aria-label="学习时长" id="duration"><option>5 分钟</option><option selected>15 分钟</option><option>30 分钟</option></select></label><button class="primary" id="create">生成课件 <i data-i="arrow"></i></button></div>
+</form><div id="jobBar" hidden></div>
+<div class="courseOptions"><select aria-label="课件规模" id="scale"><option value="mini">速学 · 2 节</option><option value="normal" selected>专题 · 3 章 9 节</option><option value="deep">进阶 · 8 章 32 节</option><option value="full">系统课 · 12 章 72 节</option></select><label title="使用本节公开关键词检索百科、图片和视频"><input type="checkbox" id="online" checked>联网备课</label><button id="upload">导入资料</button></div><div id="attachment" hidden></div>
+<div class="ideas"><button>机器学习</button><button>量子力学</button><button>经济学原理</button><button id="shuffle" aria-label="换一批主题"><i data-i="refresh"></i></button></div>
+</div>
+<div class="exhibit">
+<div class="halo"></div>
+<button id="stage" aria-label="翻开实体书"></button>
+<div class="carousel"><button id="prevBook" aria-label="上一本"><i data-i="left"></i></button><button id="openBook">翻开课本 <i data-i="book"></i></button><button id="nextBook" aria-label="下一本"><i data-i="right"></i></button></div>
+</div>
+</div></section>
+<section class="wrap toolbox" aria-label="快捷工具">
+<a href="#board"><i data-i="spark"></i><div>AI 教学画布<small>动画推演 · 语音讲解</small></div></a>
+<a href="#lab"><i data-i="compass"></i><div>代码实验室<small>分块执行 · AI 检错</small></div></a>
+<a href="#map"><i data-i="book"></i><div>3D 知识星图<small>拖动旋转 · 追踪进度</small></div></a>
+<a href="#mentor"><i data-i="user"></i><div>私人导师<small>逐步追问 · 随堂测验</small></div></a>
+<a href="#review"><i data-i="time"></i><div>今日复习<small>错题回顾 · 间隔练习</small></div></a>
+</section>
+<section class="wrap collection"><div class="heading"><h2>探索课件</h2><button id="all">全部课件 <i data-i="right"></i></button></div><div id="cards"></div></section>
+</main><main id="space" class="wrap" hidden></main>
+<dialog id="popup"><div class="heading"><h2 id="popTitle"></h2><button class="close" aria-label="关闭" onclick="this.closest('dialog').close()">×</button></div><div id="content"></div></dialog>
+<dialog id="reader"><div id="reading"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="courseData" type="application/json">{{ dict(user=username,chapters=chapters,unlocked=chapter_unlocked,teacher=lecturer,student=student,mode=mode)|tojson }}</script>
+<script src="/static/vendor/three.min.js"></script>
+<script src="/static/js/volume.js"></script>
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css"><script src="/static/vendor/katex/katex.min.js"></script>
+<script src="/static/js/experiments.js"></script>
+<script src="/static/js/studio.js"></script>
+<script src="/static/js/campus.js"></script>
+<script src="/static/js/academy.js"></script>
+<script src="/static/js/code_tutor.js"></script>
+<script src="/static/js/notebook.js?v=diagnose2"></script>
+</body></html>

@@ -164,7 +164,7 @@ const Coach = {
     this.el.inner.innerHTML = `
       <div class="coach-empty">
         ${hero || `<div class="avatar-lg" style="font-size:38px">🌟</div>
-        <h2>我是 JJ老师，你的星辰教练</h2>
+        <h2>我是 咕嘎，你的星辰教练</h2>
         <p>问我 Python 与 AI 的任何问题。我讲完一定会反问你一个问题——
            因为真正的理解，发生在你开口回答的那一刻。</p>`}
         <div class="prompt-cards">
@@ -393,7 +393,7 @@ const Coach = {
 
     const replyNode = this.appendRow('jj', '');
     replyNode.innerHTML = '<span class="typing-dots"><span>●</span><span>●</span><span>●</span></span> '
-      + '<span style="color:var(--text-muted);font-size:12.5px">JJ老师正在想…</span>';
+      + '<span style="color:var(--text-muted);font-size:12.5px">咕嘎正在想…</span>';
 
     const seq = ++this.requestSeq;
     let answer = '';

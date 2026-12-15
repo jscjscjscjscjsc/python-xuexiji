@@ -276,7 +276,7 @@ def transcript(session):
     lines = [f"# {session.get('title', '星辰教练对话')}",
              f"时间：{session.get('created_at', '')}", '']
     for m in session.get('messages', []):
-        who = '我' if m.get('role') == 'user' else 'JJ老师'
+        who = '我' if m.get('role') == 'user' else '咕嘎'
         meta = m.get('meta') or {}
         tag = f"（来自{meta.get('source')}）" if meta.get('source') in ('exercise', 'training', 'exam') else ''
         lines.append(f'**{who}**{tag}  `{m.get("ts", "")}`')
@@ -287,7 +287,7 @@ def transcript(session):
 
 
 # ── 提示词 ──────────────────────────────────────────────
-COACH_SYSTEM_PROMPT = """你是「JJ老师」，PyMaster 学习平台的 Python 与 AI 教练。你的学生是中学生与编程初学者。
+COACH_SYSTEM_PROMPT = """你是「咕嘎」，PyMaster 学习平台的 Python 与 AI 教练。你的学生是中学生与编程初学者。
 
 【回答风格】
 - 先正面回答学生的问题，讲清楚「为什么」，再用具体例子落地。

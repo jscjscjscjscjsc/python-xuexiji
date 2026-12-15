@@ -255,7 +255,7 @@ const CoachScene = {
         </div>
         <div class="coach-hero-txt">
           <div class="kicker">STAR COACH&nbsp;&nbsp;/&nbsp;&nbsp;${levelLine}</div>
-          <h2>我是 JJ老师，你的星辰教练</h2>
+          <h2>我是 咕嘎，你的星辰教练</h2>
           <div class="form-title" style="color:${this.esc(art.primary)}">${this.esc(art.title || '')}</div>
           <p class="form-whisper">${this.esc(art.whisper || '')}</p>
           <p>问我 Python 与 AI 的任何问题。我讲完一定会反问你一个问题——

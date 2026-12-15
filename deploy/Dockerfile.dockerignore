@@ -15,6 +15,7 @@ data/music_cache
 data/training
 data/coach
 data/users.json
+data/classrooms.sqlite3*
 data/whitelist.json
 data/.secret_key
 static/narrations
@@ -26,3 +27,7 @@ tools/render/preview
 .env
 .env.*
 !.env.example
+
+data/ai_cache.json
+pymaster_concurrency/
+pymaster_testdata/

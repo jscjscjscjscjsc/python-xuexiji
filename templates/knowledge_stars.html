@@ -7,8 +7,8 @@
   <title>知识星海 · PyMaster</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/knowledge_stars.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/atmosphere.css') }}">
-</head>
-<body data-atm="nebula" data-view="universe" data-universe-url="{{ url_for('knowledge_universe') }}" data-dashboard-url="{{ url_for('dashboard') }}">
+<link rel="stylesheet" href="/static/css/orbit.css"></head>
+<body class="{{ 'inside' if request.args.get('embed') else '' }}" data-atm="nebula" data-view="universe" data-universe-url="{{ url_for('knowledge_universe') }}" data-dashboard-url="{{ url_for('dashboard') }}">
   <canvas id="space" aria-label="可交互知识星海"></canvas>
   <div class="nebula nebula-a" aria-hidden="true"></div><div class="nebula nebula-b" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div>
@@ -20,13 +20,14 @@
   </header>
 
   <aside class="atlas-panel" id="atlasPanel">
-    <p class="eyebrow">PYTHON KNOWLEDGE UNIVERSE</p>
+    <p class="eyebrow">PYTHON  /  AGENT</p>
     <h1>步入星海，<br><em>追寻代码的引力。</em></h1>
-    <p class="atlas-copy">每一个星系是一章旅程，每一颗星球都是一个 Python 知识点。拖拽旋转，滚轮缩放，点击进入。</p>
+    <p class="atlas-copy">每一个星系是一章旅程，每颗星球对应一个知识点。拖拽旋转，滚轮缩放，点击进入。</p>
     <dl class="atlas-stats"><div><dt id="galaxyCount">—</dt><dd>知识星系</dd></div><div><dt id="starCount">—</dt><dd>知识星球</dd></div><div><dt id="completedCount">—</dt><dd>已经抵达</dd></div></dl>
     <div class="legend"><span><i class="done"></i>已完成</span><span><i class="available"></i>可探索</span><span><i class="locked"></i>未解锁</span></div>
   </aside>
 
+  <div id="filters"><select id="phase" aria-label="学习阶段"><option value="1">01 · Python 基础</option><option value="2">02 · 后端基础</option><option value="3">03 · Agent 16 天</option></select><select id="pickChapter" aria-label="进入章节"></select></div>
   <section class="galaxy-title" id="galaxyTitle" aria-live="polite"><p>CHAPTER 00</p><h2>知识星系</h2><span>0% EXPLORED</span></section>
   <button class="back-button" id="backButton" type="button">← 返回宇宙</button>
   <div class="orbit-hint" id="orbitHint"><span>拖拽星图探索</span><i></i><span>点击星球查看知识</span></div>
@@ -36,7 +37,7 @@
     <p class="panel-code" id="panelCode">STAR / 00</p><div class="planet-preview" id="planetPreview"><i></i><b></b></div>
     <h2 id="panelTitle"></h2><p id="panelDesc"></p>
     <div class="relation-list" id="relationList"></div>
-    <div class="panel-actions"><button class="listen-button" id="listenButton" type="button">聆听星语</button><a class="learn-button" id="learnButton" href="{{ url_for('dashboard') }}">进入知识学习 <span>→</span></a></div>
+    <div class="panel-actions"><button class="listen-button" id="listenButton" type="button">聆听星语</button><a class="learn-button" id="learnButton" target="_top" href="{{ url_for('dashboard') }}">进入知识学习 <span>→</span></a></div>
   </aside>
 
   <div class="loading" id="loading"><div class="loading-orbit"><i></i></div><p>正在校准知识星图</p><span>CONNECTING TO LOCAL ATLAS</span></div>

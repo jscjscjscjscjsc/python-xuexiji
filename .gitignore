@@ -17,6 +17,7 @@ dist/
 
 # Runtime data (don't commit user data)
 data/users.json
+data/classrooms.sqlite3*
 data/daily_usage.json
 data/whitelist.json
 data/comic_memory.json
@@ -85,3 +86,10 @@ data/access.db
 data/access.db-wal
 data/access.db-shm
 data/access_log.jsonl
+
+# User generated course data
+data/academy.sqlite3*
+
+data/ai_cache.json
+pymaster_concurrency/
+pymaster_testdata/

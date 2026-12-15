@@ -32,6 +32,7 @@ AI 复核**只放宽"能运行的代码"**，永远不会把跑不起来的代�
 而且它必须给出理由，理由会被记录下来，教师可以查。
 """
 import json
+import os
 import re
 
 REVIEW_SYSTEM = """你是一位严格的 Python 教学助教，负责复核一次自动判题的结果。
@@ -60,6 +61,11 @@ REVIEW_SYSTEM = """你是一位严格的 Python 教学助教，负责复核一�
 他先写了两个来验证）。这种情况下，只要他写的部分是对的，就算 equivalent ——
 不要因为"题目要求的其它部分没出现"就判 wrong。那属于没写完，
 不在这次复核范围内（没写完的自然过不了断言）。
+
+特别注意失败原因的来路：题目自带的检查代码会调用学生还没写的函数，
+于是报出 `NameError: name 'xxx' is not defined` 这类错误。**这不代表学生
+已经写的部分有错**，只代表题目还剩一部分没写完 —— 按上面那条处理，
+仍判 equivalent（如果已写的部分是对的）。
 
 只输出 JSON，不要任何其它文字：
 {"verdict": "equivalent" 或 "wrong", "reason": "一句话说明你的判断依据"}"""
@@ -123,7 +129,7 @@ def parse_reply(text):
     }
 
 
-def review(question, cells, result, complete, stdout='', attempts=2):
+def review(question, cells, result, complete, stdout='', attempts=None):
     """复核一次判题结果。
 
     `complete` 是一个「给我 prompt，返回模型回复文本」的回调（由 app.py 注入），
@@ -133,11 +139,19 @@ def review(question, cells, result, complete, stdout='', attempts=2):
       reviewed=False 表示没能得出结论（模型不可用/回复不可解析/连接失败），
       此时调用方**保持原判** —— 拿不到结论时宁可维持严格，也不能默认放行。
 
-    会重试：实测模型偶发卡死（同一请求 6 次里有 1 次挂 40 秒以上）。
-    复核是"兜底放宽"，晚一点得出结论远好过直接放弃。
+    会重试：实测模型偶发抽死或把 JSON 截断（同一条请求 6 次里有 1~2 次
+    返回不可解析）。复核是"兜底放宽"，晚一点得出结论远好过直接放弃，
+    所以默认试 3 次（线上实测 2 次仍有约 1/3 失败率，3 次降到可忽略）。
+    次数可用 PYMASTER_AI_REVIEW_ATTEMPTS 覆盖。
     """
     if not complete:
         return {'reviewed': False, 'pass': False, 'reason': '未启用 AI 复核'}
+
+    if attempts is None:
+        try:
+            attempts = max(1, int(os.environ.get('PYMASTER_AI_REVIEW_ATTEMPTS', '3')))
+        except ValueError:
+            attempts = 3
 
     prompt = build_prompt(question, cells, result, stdout=stdout,
                           expected=question.get('expected_output', ''))

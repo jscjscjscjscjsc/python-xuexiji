@@ -57,7 +57,7 @@ EXCLUDE_FILES = {
     '更新说明-客户版.md', 'HANDOFF.md', 'PROGRESS.md', 'trend.png',
 }
 # 这些后缀之外的文件不进包（避免把日志、临时文件、密钥备份带上）
-KEEP_SUFFIX = {'.py', '.json', '.txt', '.md', '.js', '.mjs', '.css', '.html', '.png',
+KEEP_SUFFIX = {'.webp', '.wasm', '.py', '.json', '.txt', '.md', '.js', '.mjs', '.css', '.html', '.png',
                '.jpg', '.jpeg', '.svg', '.mp3', '.ico', '.woff', '.woff2', '.ttf',
                '.bat', '.sh', '.toml', '.cfg', '.env', '.example'}
 
@@ -179,6 +179,10 @@ def should_keep(path: Path) -> bool:
         return False
     if path.name.startswith('.env.') and path.name != '.env.example':
         return False                                   # 密钥备份一律不进包
+    if rel.startswith('static/vendor/pyodide/') and (path.suffix == '.whl' or path.name == 'python_stdlib.zip'):
+        return True
+    if rel == 'static/vendor/monaco-editor/LICENSE':
+        return True
     if path.suffix.lower() not in KEEP_SUFFIX and path.name not in {'0-启动PyMaster.bat'}:
         return False
     return True

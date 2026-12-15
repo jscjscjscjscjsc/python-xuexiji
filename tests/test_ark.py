@@ -32,14 +32,14 @@ class TransportTests(unittest.TestCase):
  def test_route_and_stream(self):
   import app
   client=app.app.test_client()
-  with patch.object(app.ark,'events',return_value=iter([{'type':'delta','text':'hello'}])):
+  with patch.object(ArkClient,'events',return_value=iter([{'type':'delta','text':'hello'}])):
    r=client.post('/api/ask-jj-stream',json={'question':'test'})
    self.assertIn('text/event-stream',r.content_type);self.assertIn('"type": "done"',r.text)
   self.assertEqual(client.post('/api/ask-jj-stream',json={'question':''}).status_code,400)
  def test_all_chapters(self):
   import app
   client=app.app.test_client()
-  for i in range(1,10):
+  for i in [chapter['id'] for chapter in app.load_json(app.COURSES_FILE)]:
    r=client.get('/chapter/'+str(i));self.assertEqual(r.status_code,200);self.assertIn('vendor/three.min.js',r.text)
 
  def test_knowledge_universe_matches_courses(self):
@@ -50,9 +50,13 @@ class TransportTests(unittest.TestCase):
   self.assertIn('knowledge_stars.js',page.text)
   data=client.get('/api/knowledge-universe').json
   self.assertTrue(data['success'])
-  self.assertEqual(data['summary']['galaxies'],9)
-  self.assertEqual(data['summary']['stars'],40)
-  self.assertEqual(len(data['galaxies'][7]['stars']),8)
-  self.assertEqual(data['galaxies'][7]['stars'][0]['url'],'/chapter/8#kp-1')
+  courses=app.load_json(app.COURSES_FILE)
+  self.assertTrue(courses)
+  self.assertEqual(data['summary']['galaxies'],len(courses))
+  self.assertEqual(data['summary']['stars'],sum(len(c['knowledge_points']) for c in courses))
+  for chapter,galaxy in zip(courses,data['galaxies'],strict=True):
+   self.assertEqual(len(galaxy['stars']),len(chapter['knowledge_points']))
+   for i,star in enumerate(galaxy['stars'],1):
+    self.assertEqual(star['url'],f"/chapter/{chapter['id']}#kp-{i}")
 
 if __name__=='__main__':unittest.main()

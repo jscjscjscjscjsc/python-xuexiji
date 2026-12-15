@@ -4,6 +4,7 @@ import os
 import time
 import uuid
 import threading
+import hashlib
 import urllib.request
 import urllib.error
 
@@ -14,6 +15,61 @@ DEFAULT_MODEL = 'doubao-seed-2-0-code-preview-260215'
 # 用浏览器 UA 才能过；x-opencode-session 是 opencode go 套餐的必填路由头。
 BROWSER_UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+
+# ── 回答缓存：同一道题第二次问直接秒回 ──────────────────────
+# 教学场景里一道题会被反复问，走一次模型要几秒，缓存命中是毫秒级。
+# 缓存落在 data/ai_cache.json，进程重启也不丢。
+_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+_CACHE_FILE = os.path.join(_CACHE_DIR, 'ai_cache.json')
+_cache_lock = threading.Lock()
+_cache_mem = None
+
+
+def _cache_enabled():
+    return os.getenv('PYMASTER_AI_CACHE', '1').strip().lower() not in (
+        '0', 'off', 'false', 'no')
+
+
+def _cache_key(model, messages, temperature):
+    raw = json.dumps({'model': model, 'messages': messages, 'temp': temperature},
+                     ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+
+def _cache_load():
+    global _cache_mem
+    if _cache_mem is not None:
+        return _cache_mem
+    try:
+        with open(_CACHE_FILE, encoding='utf-8') as fh:
+            _cache_mem = json.load(fh)
+    except (OSError, ValueError):
+        _cache_mem = {}
+    return _cache_mem
+
+
+def _cache_get(key):
+    if not _cache_enabled() or not key:
+        return None
+    with _cache_lock:
+        hit = _cache_load().get(key)
+    return hit.get('text') if isinstance(hit, dict) else None
+
+
+def _cache_put(key, text):
+    if not _cache_enabled() or not key or not text:
+        return
+    with _cache_lock:
+        store = _cache_load()
+        store[key] = {'text': text, 'ts': int(time.time())}
+        try:
+            os.makedirs(_CACHE_DIR, exist_ok=True)
+            tmp = _CACHE_FILE + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as fh:
+                json.dump(store, fh, ensure_ascii=False)
+            os.replace(tmp, _CACHE_FILE)
+        except OSError:
+            pass
 
 
 def endpoint(url):
@@ -105,6 +161,17 @@ class ArkClient:
         with self.lock:
             models = [m for m in self.models if m not in self.exhausted]
         for model in models:
+            # 缓存只在关思考时启用：开着思考时回答带随机推理链，不该复用
+            cache_key = (_cache_key(model, messages, 0.35)
+                         if (_cache_enabled() and self.thinking_disabled) else None)
+            if cache_key:
+                cached = _cache_get(cache_key)
+                if cached:
+                    yield {'type': 'model', 'model': model}
+                    yield {'type': 'cached', 'cached': True}
+                    yield {'type': 'delta', 'text': cached}
+                    yield {'type': 'finish', 'reason': 'stop'}
+                    return
             payload = {'model': model, 'messages': messages, 'stream': True,
                        'max_tokens': max_tokens, 'temperature': 0.35,
                        'stream_options': {'include_usage': True}}
@@ -115,6 +182,8 @@ class ArkClient:
                     self.active_model = model
                     yield {'type': 'model', 'model': model}
                     ended = False
+                    chunks = []
+                    finish_reason = None
                     for raw in response:
                         if time.monotonic() > deadline:
                             raise ArkError('回答超时，请缩短问题后重试。')
@@ -132,13 +201,19 @@ class ArkClient:
                         if choices:
                             delta = choices[0].get('delta', {}).get('content')
                             if delta:
+                                chunks.append(delta)
                                 yield {'type': 'delta', 'text': delta}
                             if choices[0].get('finish_reason'):
-                                yield {'type': 'finish', 'reason': choices[0]['finish_reason']}
+                                finish_reason = choices[0]['finish_reason']
+                                yield {'type': 'finish', 'reason': finish_reason}
                         if event.get('usage'):
                             yield {'type': 'usage', 'usage': event['usage']}
                     if not ended:
                         raise ArkError('连接中断，回答可能不完整，请重试。')
+                    # 只把完整、正常结束的回答写进缓存，截断和空回答不固化
+                    full = ''.join(chunks)
+                    if cache_key and finish_reason == 'stop' and full.strip():
+                        _cache_put(cache_key, full)
                     return
             except urllib.error.HTTPError as exc:
                 try:

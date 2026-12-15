@@ -545,10 +545,21 @@ def _run_python(cells, stdin_text='', timeout=20, checks=None):
         with open(payload_path, 'w', encoding='utf-8') as f:
             json.dump({'cells': cells, 'checks': checks or []}, f, ensure_ascii=False)
         with open(harness_path, 'w', encoding='utf-8') as f:
+            # 先装「平台目录免进」的 open 守卫，再进判题主体：静态检查只能看字面量，
+            # 学生代码照样能 open(r'C:\PyMaster\.env') 或拼路径读走密钥与账号表。
+            if sandbox_guard is not None and sandbox_guard.is_enabled():
+                f.write(sandbox_guard.guard_install_source())
             f.write(HARNESS)
 
-        env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1',
-               'MPLBACKEND': 'Agg'}
+        # 子进程不继承密钥类环境变量：否则三行代码就能 print 出平台 Key 和管理员口令。
+        # PYMASTER_CODE_WORKDIR 告诉运行时守卫"本次运行可写的只有这个目录"
+        # （课程第 9 章要写文件，但不能写到平台目录里去）。
+        extra_env = {'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'MPLBACKEND': 'Agg',
+                     'PYMASTER_CODE_WORKDIR': workdir}
+        if sandbox_guard is not None:
+            env = sandbox_guard.child_env(extra_env)
+        else:
+            env = {**os.environ, **extra_env}
         # BLAS 线程数必须在这里压住：OpenBLAS 在 import 时按核数开线程并预留缓冲，
         # 不压的话"import pandas"本身就撑爆内存上限（见 sandbox_guard.BLAS_ENV）。
         if sandbox_guard is not None:
@@ -589,6 +600,18 @@ def _run_python(cells, stdin_text='', timeout=20, checks=None):
         elapsed = round(time.time() - start, 2)
         if not os.path.exists(out_path):
             raw = (proc.stderr or b'').decode('utf-8', errors='replace')[:800]
+            # 子进程被"资源上限"直接杀掉时（Windows Job Object 的 CPU 时间限，
+            # 或 Linux 的 RLIMIT_CPU）没有 out.json、stderr 往往也是空的。
+            # 这时候说"运行环境异常"是误导 —— 线上实测死循环就是这个形态
+            # （19 秒被杀，学生看到的却是"平台坏了"）。看返回码来区分：
+            # 负数/非 0 且没有任何输出，基本都是超限被杀。
+            if not raw.strip() and proc.returncode not in (0, None):
+                return {'ok': False, 'timeout': True, 'elapsed': elapsed, 'results': [],
+                        'figures': [],
+                        'error': f'⏱ 运行时间太长了，已被平台中断（上限约 '
+                                 f'{sandbox_guard.cpu_limit_sec() if sandbox_guard else 15} 秒 CPU）。\n'
+                                 f'最常见的原因是死循环（while 条件永远为真）、或者循环里忘了让变量变化。\n'
+                                 f'检查一下循环的结束条件和缩进。'}
             return {'ok': False, 'timeout': False, 'elapsed': elapsed, 'results': [],
                     'figures': [], 'error': '运行环境异常：\n' + (raw or '进程没有产生输出')}
 

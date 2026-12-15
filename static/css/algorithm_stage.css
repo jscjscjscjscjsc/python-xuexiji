@@ -1,0 +1,29 @@
+.player .player-icon:hover:not(:disabled),.player .player-play:hover:not(:disabled),.codeActions .button:hover:not(:disabled){background:#29538b;color:white}
+.algoScroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#305887 #0b1a31}
+.algorithm,.lessonArt{width:100%;display:block;max-height:320px}
+.algorithm text,.lessonArt text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-weight:600}
+.algorithm .shiftCard{animation:shiftCard .54s cubic-bezier(.2,.7,.2,1) both}
+@keyframes shiftCard{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0,0)}}
+.algoStats,.voiceStrip,.codeActions{display:flex;align-items:center;gap:10px}
+.algoStats{color:#9eb1ce;justify-content:space-evenly;border-top:1px solid #274367;padding-top:12px;font-size:13px}
+.algoStats b{color:#e1f6ff;font:600 16px Consolas,monospace}
+.voiceStrip{padding:12px 16px;border-top:1px solid #263c5c;background:#0c1c34;color:#a1bbda;font-size:13px}
+#narrate,#sync-code{border-color:#366aa5;color:#ade5ff;background:#143462}
+#narrate[aria-pressed=true],#run-code:hover{background:#186a80;color:white}
+#voice-speed{margin-left:auto;border:1px solid #34547b;border-radius:8px;background:#102744;color:#d9eeff;padding:6px}
+.codeActions{gap:6px;flex-wrap:wrap}
+.codeActions .button{font-size:13px;padding:6px 11px}
+.code-head{flex-wrap:wrap}
+.editState{font-size:13px;min-height:48px;justify-content:space-between;color:#94c7ff;padding:8px 16px}
+#run-result{margin:0 14px 10px;padding:12px;color:#61dfc0;background:#06101d;border-radius:9px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+#run-result.failed{color:#ffb891}
+.code-panel .CodeMirror{height:365px}
+.code-panel .CodeMirror-cursor{border-left:2px solid #7acfff}
+.lessonArt .pulse{animation:lessonPulse 1.4s alternate infinite}
+.lessonArt .draw{stroke-dasharray:1;animation:lessonDraw 1.25s ease-out}
+.lessonArt .float{animation:lessonFloat 2s alternate infinite}
+@keyframes lessonPulse{to{opacity:.45}}
+@keyframes lessonDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes lessonFloat{to{transform:translateY(-5px)}}
+@media(max-width:900px){.scene{padding:14px}.voiceStrip{gap:6px;padding:9px;font-size:12px}.algoStats{font-size:12px}.scene .scene-heading h3{font-size:20px}.scene .scene-heading p{min-height:40px}.visual:has(.algorithm){min-height:0}.code-head .codeActions{gap:4px}.codeActions .button{padding:5px 8px}.editor-area .CodeMirror{height:295px}.code-panel .editor-area{min-height:295px}#narrate{font-size:12px;padding:0 8px}.voiceStrip select{max-width:77px}}
+@media(prefers-reduced-motion:reduce){.shiftCard,.lessonArt *{animation:none!important}}

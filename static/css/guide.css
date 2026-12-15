@@ -1,0 +1,31 @@
+body{background:radial-gradient(ellipse 900px 520px at 78% 4%,#16366089,transparent),#060c18;--text-primary:#d8e6fa}
+.wrap{width:min(1120px,92%)}header{position:sticky;top:0}
+.bar{height:64px}.bar a{color:#b6ccea;font-size:14px}.bar .brand{margin-right:auto;color:white;font-size:22px}
+.introLine{padding:48px 0 30px}.introLine h1{font-size:clamp(28px,3.5vw,46px);letter-spacing:-.03em}.introLine small,.practice small,.demo small,.exam small{color:#75d4ff;letter-spacing:1px}
+.concept,.lead,.demo,.exam,.point{background:#0c172b;border:1px solid #233858;border-radius:17px;padding:24px 28px;margin-bottom:18px;scroll-margin-top:76px}
+.concept{background:radial-gradient(#6882a226 1px,transparent 1px) 0 0/20px 20px,#0b162a}
+.concept h2,.lead h2,.demo h2,#questions h2{font-size:20px}
+.branches{display:grid;grid-template-columns:24% 1fr;align-items:center;gap:52px;margin:24px 0 0}
+.branches strong{background:linear-gradient(130deg,#173e77,#122547);border:1px solid #4883be;border-radius:12px;padding:18px;text-align:center;position:relative}
+.branches strong:after,.leaves a:before{content:"";position:absolute;border-top:1px solid #4877aa;top:50%;width:26px}
+.branches strong:after{left:100%}.leaves{display:grid;gap:8px;padding-left:26px;border-left:1px solid #4877aa;margin-left:-26px}
+.leaves a{position:relative;border:1px solid #29507a;background:#102440;padding:7px 14px;border-radius:9px;font-size:14px}
+.leaves a:before{right:100%}.leaves small,.lead b,.point summary small,.sources a,.complete,.assess,#help,.point summary span{color:#7eccff}
+.leaves a.locked{color:#9aacc6}.leaves a:hover{border-color:#86deff}
+.lead p,.demo p,.practice p,#problem{margin:12px 0;color:#ccdaee;line-height:1.9}
+.point{padding:0;overflow:hidden}.point>details>summary{padding:19px 24px;font-weight:600;gap:16px}
+.point summary span{margin-left:auto;font-size:13px;white-space:nowrap}.gate{display:none}.point[data-locked] .gate{display:block;color:#a8bdd5;padding:0 24px 14px;font-size:13px}.point[data-locked] .lessonContent{display:none}
+.lessonContent{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding:10px 24px 24px;align-items:start}
+.practice{background:#101f39;border-radius:14px;padding:18px;min-width:0;overflow-wrap:anywhere}
+.practice summary,.exam summary,.demo summary,button.assess,.complete{margin:16px 0 2px}
+.primary{margin:12px 0;width:fit-content;padding:9px 15px;font-size:14px}
+textarea,#query{background:#060e20;border-radius:10px;border:1px solid #2a466c;padding:12px;margin-top:10px;min-height:90px;font-size:15px}
+textarea:focus{outline:1px solid #6796ff}
+.exam{margin-top:14px}.exam .md-content{margin-top:10px}#questions{margin:36px 0}
+.line,footer,.sources{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.sources{margin:24px 0}footer{padding-bottom:70px;justify-content:space-between}
+#query{flex:1;min-height:40px;margin:0;color:white;min-width:140px}
+#trace,#advice,[role=status]{white-space:pre-wrap;color:#92d8ff;margin-top:16px;overflow-wrap:anywhere}
+#trace button{display:inline-block;margin:10px;background:#184982;padding:6px 14px;border-radius:9px}
+#runner{width:min(880px,96%)}#runner .CodeMirror{font-size:16px;height:32vh;border-radius:12px}#lint{font-size:13px}
+pre{overflow:auto}.md-content pre{white-space:pre;overflow-x:auto}
+@media(max-width:780px){.bar{gap:12px;overflow:auto;white-space:nowrap;height:56px}.bar .brand{font-size:17px}.bar a{font-size:12px}.lessonContent,.branches{display:block}.branches strong{display:block;margin-bottom:10px;padding:10px}.branches strong:after{display:none}.leaves{margin-left:10px;padding-left:15px}.leaves a:before{width:15px}.leaves a{font-size:13px;padding:7px 9px}.heading small{font-size:11px}.lessonContent,.point>details>summary,.lead,.exam,.demo,.concept,#runner{padding:15px}.introLine{padding:28px 0 18px}.practice{margin-top:16px}.line{gap:9px}#runner .line{font-size:13px}.point>details>summary{gap:9px}.md-content table{display:block;overflow:auto}.md-content{overflow-wrap:anywhere}.point summary span{font-size:12px}.demo .line{display:grid;grid-template-columns:1fr}#trace button{display:flex;margin:8px 0}}

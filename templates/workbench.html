@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#182b24">
+  <title>PyMaster · 咕嘎学习台</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/guga_workbench.css') }}">
+</head>
+<body class="guga-desk" data-lecturer="{{ 1 if lecturer else 0 }}" data-student="{{ 1 if student else 0 }}"
+      data-canvas="{{ url_for('canvas') }}">
+  <header class="desk-top">
+    <div class="desk-top-inner">
+      <button type="button" class="desk-brand" data-tool="home" aria-label="返回咕嘎工作台"><b>Py</b><span>PyMaster</span></button>
+      <nav class="desk-tabs" aria-label="学习台导航">
+        <button type="button" data-tool="home" aria-current="page">咕嘎工作台</button>
+        <button type="button" data-tool="shelf">3D 书架</button>
+        <button type="button" data-tool="classroom">课堂<span id="pending-count" class="pending-count" hidden></span></button>
+      </nav>
+      <div class="desk-account">
+        <details id="desk-tools">
+          <summary aria-label="学习工具">工具 <span aria-hidden="true">⌄</span></summary>
+          <div class="desk-tool-menu">
+            <button type="button" data-tool="canvas">教学画布</button>
+            <button type="button" data-tool="playground">练习场</button>
+            <button type="button" data-tool="training">刷题中心</button>
+            <button type="button" data-tool="progress">学习进度</button>
+            <button type="button" data-tool="stars">知识星海</button>
+            <button type="button" data-tool="cultivation">修行阁</button>
+            <button type="button" data-tool="coach">星辰教练</button>
+            <button type="button" data-tool="favorites">收藏</button>
+            <button type="button" data-tool="wrongbook">错题本</button>
+            <button type="button" data-tool="glossary">专业术语</button>
+            <button type="button" data-tool="setup">模型配置</button>
+            <a href="{{ url_for('intro_page') }}">观看开场</a>
+            <label class="desk-mode" title="切换学习模式">
+              <input type="checkbox" id="mode-toggle" onchange="toggleMode()" {% if mode == 'all_unlocked' %}checked{% endif %}>
+              <span id="mode-label">{{ '全部解锁' if mode == 'all_unlocked' else '探索模式' }}</span>
+            </label>
+            {% if student %}<a href="{{ url_for('logout') }}">退出登录</a>{% endif %}
+          </div>
+        </details>
+        {% if student %}
+        <button type="button" class="desk-user" id="user-chip" data-tool="account" title="账号设置"><span id="user-avatar">{{ username[0].upper() }}</span><span id="user-name">{{ username }}</span></button>
+        {% else %}
+        <a href="{{ url_for('login_page') }}" class="desk-user">登录</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="desk-main">
+    <section id="pane-home" class="desk-pane" aria-label="咕嘎工作台">
+      <div class="desk-hero">
+        <div class="hero-scene" aria-hidden="true">
+          <div class="scene-halo"></div><i class="orbit orbit-large"></i><i class="orbit orbit-small"></i>
+          <div class="hero-shadow"></div>
+          <img class="guga-mascot" src="{{ url_for('static', filename='img/guga/guga-front.png') }}" alt="">
+          <span class="hero-symbol hero-symbol-left">&lt;/&gt;</span><span class="hero-symbol hero-symbol-right">✦</span>
+        </div>
+        <div class="hero-copy">
+          <p class="hero-role"><span></span> Python 学习助教</p>
+          <h1>你好，我是咕嘎<span>。</span></h1>
+          <p class="hero-description">问我一个 Python 问题。我能讲解、画图，也能出一道题让你试试。</p>
+        </div>
+      </div>
+      <div class="desk-conversation">
+        <div id="desk-messages" class="desk-messages" role="log" aria-live="polite"></div>
+        <form id="desk-form" class="desk-form">
+          <label class="desk-sr" for="desk-question">向咕嘎提问</label>
+          <textarea id="desk-question" placeholder="比如：画图讲解快速排序，再出一道题" rows="2" maxlength="1400" required></textarea>
+          <button type="submit" id="desk-send" class="desk-primary">发送 <span aria-hidden="true">↑</span></button>
+        </form>
+        <div class="desk-starters">
+          <button type="button" data-prompt="用画布分步演示快速排序，左图右代码，再出一道题">画出快速排序</button>
+          <button type="button" data-prompt="讲解 Python 列表，并出一道简答题">讲列表并出题</button>
+          <button type="button" data-tool="python">翻开 Python 课件</button>
+          <button type="button" id="reset-chat" hidden>清空当前对话</button>
+        </div>
+      </div>
+      <section id="desk-canvas" class="desk-canvas" hidden aria-labelledby="embedded-title">
+        <div class="desk-section-head"><div><p>咕嘎工作台</p><h2 id="embedded-title">教学画布</h2></div>
+          <div><a class="desk-outline" href="{{ url_for('canvas') }}" id="canvas-full">展开画布 ↗</a>
+          <button class="desk-outline" id="close-desk-canvas" type="button">收起</button></div>
+        </div>
+        <div id="canvas-host"></div>
+      </section>
+    </section>
+
+    <section id="pane-shelf" class="desk-pane" aria-labelledby="shelf-title" hidden>
+      <div class="shelf-heading"><div><h1 id="shelf-title" tabindex="-1">Python 书架</h1><p>从书脊选一本，翻开查看目录或开始练习。</p></div><button type="button" class="desk-outline" data-tool="home">返回工作台</button></div>
+      <div class="shelf-room" id="shelf-room">
+        <div class="shelf-backlight"></div>
+        <div class="shelf-frame">
+          <div class="shelf-stage">
+            <button class="shelf-book book-python" type="button" data-tool="python"><span class="cover"><span class="cover-brand">PYMASTER</span><strong>Python<br>课件</strong><span class="cover-detail">{{ chapters|length }} 章 · 全套教学</span><span class="cover-shape" aria-hidden="true">Py</span></span></button>
+            <button class="shelf-book book-canvas" type="button" data-tool="canvas"><span class="cover"><span class="cover-brand">PYMASTER</span><strong>算法<br>图解</strong><span class="cover-detail">教学画布</span><span class="cover-shape" aria-hidden="true">◇</span></span></button>
+            <button class="shelf-book book-training" type="button" data-tool="training"><span class="cover"><span class="cover-brand">PYMASTER</span><strong>Python<br>习题集</strong><span class="cover-detail">分章练习</span><span class="cover-shape" aria-hidden="true">[ ]</span></span></button>
+            <button class="shelf-book book-glossary" type="button" data-tool="glossary"><span class="cover"><span class="cover-brand">PYMASTER</span><strong>术语<br>手册</strong><span class="cover-detail">概念速查</span><span class="cover-shape" aria-hidden="true">Aa</span></span></button>
+          </div>
+          <div class="shelf-plank"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-classroom" class="desk-pane" aria-labelledby="classroom-title" hidden>
+      <div class="shelf-heading"><div><h1 id="classroom-title" tabindex="-1">课堂</h1><p>发布随堂题，在线交卷，一处查看作答与批改结果。</p></div><button type="button" class="desk-outline" data-tool="home">返回工作台</button></div>
+      <div class="classroom-layout">
+        <aside class="classroom-sidebar">
+          {% if lecturer %}
+          <form id="create-class"><label for="class-name">创建课堂</label><input id="class-name" maxlength="65" placeholder="例如 Python 一班" required><button class="desk-primary" type="submit">创建</button></form>
+          {% endif %}
+          {% if student %}
+          <form id="join-class"><label for="class-code">加入课堂</label><input id="class-code" maxlength="8" placeholder="输入 8 位邀请码" autocomplete="off" required><button class="desk-primary" type="submit">加入</button></form>
+          {% endif %}
+          {% if not student and not lecturer %}
+          <p>登录学员账号后，可以用邀请码加入课堂。</p>
+          <a href="{{ url_for('login_page') }}" class="desk-primary">学员登录</a>
+          <a href="{{ url_for('admin_login') }}" class="desk-outline">讲师登录</a>
+          {% endif %}
+          {% if lecturer or student %}<h2>我的课堂</h2><div id="class-list"></div>{% endif %}
+          {% if student and not lecturer %}<a class="desk-outline" href="{{ url_for('admin_login') }}">讲师登录</a>{% endif %}
+        </aside>
+        <div class="classroom-board">
+          <p id="class-status" class="desk-status" role="status"></p>
+          <div id="class-content"><p class="desk-empty">加入或创建课堂后，在这里查看随堂题。</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="book" class="desk-dialog desk-book">
+    <div class="book-toolbar"><span>Python 课件</span><button data-close type="button" aria-label="合上 Python 课件">×</button></div>
+    <div class="book-pages">
+      <div class="book-left">
+        <span class="book-title-mark" aria-hidden="true">Py</span><h2>Python<br>课件</h2>
+        <p>{{ chapters|length }} 个章节 · {{ chapters|sum(attribute='knowledge_count') }} 个知识点</p>
+        <label class="desk-sr" for="book-search">搜索课件章节</label><input id="book-search" placeholder="搜索章节，例如函数" type="search">
+      </div>
+      <div class="book-right">
+        <h3>目录</h3>
+        <ol id="book-chapters">
+          {% for ch in chapters %}
+          {% set unlocked = chapter_unlocked.get(ch.id, false) or mode == 'all_unlocked' %}
+          <li data-chapter-id="{{ ch.id }}" data-title="{{ ch.title }}">
+            {% if unlocked %}<a href="{{ url_for('chapter', chapter_id=ch.id) }}"><span>{{ ch.title }}</span><small>{{ ch.progress }}%</small></a>
+            {% else %}<span><span>{{ ch.title }}</span><small>未解锁</small></span>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        <p id="book-empty" hidden>没找到对应章节。</p>
+        <div class="book-pagination">
+          <button type="button" id="book-prev" class="desk-outline">上一页</button><span id="book-page-number"></span><button type="button" id="book-next" class="desk-outline">下一页</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="publish-dialog" class="desk-dialog publish-dialog">
+    <div class="book-toolbar"><h2>发布随堂题</h2><button data-close type="button" aria-label="关闭发布窗口">×</button></div>
+    <form id="publish-form">
+      <p id="publish-stem"></p>
+      <label for="publish-room">发布到</label><select id="publish-room" required></select>
+      <p id="publish-status" class="desk-status" role="status"></p>
+      <div class="publish-actions"><button class="desk-outline" data-close type="button">取消</button><button class="desk-primary" id="publish-confirm" type="submit">发布题目</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="report-dialog" class="desk-dialog report-dialog">
+    <div class="book-toolbar"><h2>作答明细</h2><button data-close type="button" aria-label="关闭作答明细">×</button></div>
+    <div id="report-content"></div>
+  </dialog>
+
+  <div id="fav-modal" class="modal-overlay"><div class="modal-container modal-sm"><div class="modal-header"><span>我的收藏</span><button class="modal-close" onclick="closeModal('fav-modal')">×</button></div><div class="modal-body" id="fav-list"></div></div></div>
+  <div id="wrong-modal" class="modal-overlay"><div class="modal-container modal-sm"><div class="modal-header"><span>错题本</span><button class="modal-close" onclick="closeModal('wrong-modal')">×</button></div><div class="modal-body" id="wrong-list"></div></div></div>
+  <div id="glossary-modal" class="modal-overlay"><div class="modal-container" style="max-width:800px"><div class="modal-header"><span>Python 专业术语</span><button class="modal-close" onclick="closeModal('glossary-modal')">×</button></div><div class="modal-body" id="glossary-list"></div></div></div>
+
+  <div id="desk-notice" class="desk-notice" role="status" hidden></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/guga_workbench.js') }}"></script>
+</body>
+</html>

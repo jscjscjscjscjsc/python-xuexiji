@@ -36,7 +36,7 @@ PY_PATH_FILE = RUNTIME / 'python-path.txt'
 MIRROR = 'https://pypi.tuna.tsinghua.edu.cn/simple'
 
 # 平台自己启动就要用的库；装不上就直接告诉用户，不要让他对着报错猜
-CORE_MODULES = ['flask', 'edge_tts']
+CORE_MODULES = ['flask', 'edge_tts', 'langchain', 'langgraph', 'pypdf']
 
 
 def say(message):

@@ -499,18 +499,20 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mind-elixir.css') }}">
 <script src="{{ url_for('static', filename='js/mind-elixir.js') }}"></script>
 
-<!-- JJ老师 Chat -->
-<button class="btn-jj-float" id="btn-jj-float" onclick="toggleJJChat()" title="打开 AI 助教">AI</button>
+<!-- 咕嘎 Chat -->
+<button class="btn-jj-float" id="btn-jj-float" onclick="toggleJJChat()" aria-label="打开 AI 助教" title="打开 AI 助教">AI</button>
 <div class="jj-chat-overlay" id="jj-chat-overlay">
   <div class="jj-chat-header">
-    <span class="jj-title">AI 助教 · Python 讲解</span>
+    <span class="jj-title">咕嘎 · Python 助教</span>
     <span class="jj-quota" id="jj-quota" style="font-size:11px;color:var(--text-muted);margin-left:auto;margin-right:8px;"></span>
+    <button class="btn-ghost jj-canvas-link" id="jj-open-canvas" type="button"
+            data-url="{{ url_for('canvas') }}" onclick="openJJTeachingCanvas()">教学画布</button>
     <button class="jj-close" onclick="toggleJJChat()">✕</button>
   </div>
   <div class="jj-chat-messages" id="jj-messages">
-    <div class="msg jj">👋 你好！我是 JJ老师，你的 Python 编程助教。有任何问题都可以问我！</div>
+    <div class="msg jj">👋 你好！我是 咕嘎，你的 Python 编程助教。有任何问题都可以问我！</div>
   </div>
-  <div class="msg-typing" id="jj-typing"><span class="dots"><span>●</span><span>●</span><span>●</span></span> JJ老师正在思考...</div>
+  <div class="msg-typing" id="jj-typing"><span class="dots"><span>●</span><span>●</span><span>●</span></span> 咕嘎正在思考...</div>
   <div class="jj-chat-input">
     <input type="text" id="jj-input" placeholder="输入你的问题..." onkeydown="if(event.key==='Enter')sendJJMessage()">
     <button onclick="sendJJMessage()" id="jj-send-btn">➤</button>

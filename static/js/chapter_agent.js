@@ -90,13 +90,13 @@ const ChapterAgent = {
       <div class="agent-ui">
         <div class="agent-title" id="agent-title">
           <div class="agent-title-main">函数章节 · 复盘时刻</div>
-          <div class="agent-title-sub">让 JJ 老师带你回顾本章重点</div>
+          <div class="agent-title-sub">让 咕嘎带你回顾本章重点</div>
         </div>
         <div class="agent-avatar" id="agent-avatar" style="opacity:0;">
           <div class="agent-avatar-ring">
             <div class="agent-avatar-inner">🧑‍🏫</div>
           </div>
-          <div class="agent-avatar-name">JJ 老师</div>
+          <div class="agent-avatar-name">咕嘎</div>
         </div>
         <div class="agent-dialog" id="agent-dialog" style="opacity:0;">
           <div class="agent-dialog-content" id="agent-dialog-content">
