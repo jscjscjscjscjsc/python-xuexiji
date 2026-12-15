@@ -29,3 +29,7 @@ textarea:focus{outline:1px solid #6796ff}
 #runner{width:min(880px,96%)}#runner .CodeMirror{font-size:16px;height:32vh;border-radius:12px}#lint{font-size:13px}
 pre{overflow:auto}.md-content pre{white-space:pre;overflow-x:auto}
 @media(max-width:780px){.bar{gap:12px;overflow:auto;white-space:nowrap;height:56px}.bar .brand{font-size:17px}.bar a{font-size:12px}.lessonContent,.branches{display:block}.branches strong{display:block;margin-bottom:10px;padding:10px}.branches strong:after{display:none}.leaves{margin-left:10px;padding-left:15px}.leaves a:before{width:15px}.leaves a{font-size:13px;padding:7px 9px}.heading small{font-size:11px}.lessonContent,.point>details>summary,.lead,.exam,.demo,.concept,#runner{padding:15px}.introLine{padding:28px 0 18px}.practice{margin-top:16px}.line{gap:9px}#runner .line{font-size:13px}.point>details>summary{gap:9px}.md-content table{display:block;overflow:auto}.md-content{overflow-wrap:anywhere}.point summary span{font-size:12px}.demo .line{display:grid;grid-template-columns:1fr}#trace button{display:flex;margin:8px 0}}
+#journal{margin:16px 0;padding:14px;background:#040d1d;border:1px solid var(--line);border-radius:10px;width:100%}
+#journalExport{border:1px solid #558ac6;border-radius:8px;padding:8px 12px}
+#evidence a{color:var(--blue)}#checks{white-space:pre-line;color:#a3deff;margin-top:12px}
+#acceptance .primary{margin:14px 0}

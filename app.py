@@ -686,7 +686,7 @@ def api_version():
 
 @app.route('/')
 def index():
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('dashboard' if request.cookies.get(INTRO_COOKIE) else 'intro_page'))
 
 
 # ── 开场引导 CG ────────────────────────────────────────────
@@ -711,7 +711,9 @@ def intro_done():
     # 把他又推回配置页 —— 那页是给他绑自己 Key 用的，绕一圈白跑。
     me = session.get('username')
     has_own = bool(user_ai_config(me)) if me else False
-    if not (has_own or ai_config_status()['configured']):
+    if app.config.get('PORTABLE_OFFLINE') or not server_mode():
+        target = url_for('dashboard')
+    elif not (has_own or ai_config_status()['configured']):
         target = url_for('setup_wizard')
     elif 'username' not in session:
         target = url_for('login_page')
@@ -805,7 +807,7 @@ def require_ai_config():
     只有 AI 相关的动作给出提示（课程、练习、判题、刷题都不需要模型）。
     """
     path = request.path or '/'
-    if path.startswith(SETUP_EXEMPT_PREFIXES):
+    if path == '/' or path.startswith(SETUP_EXEMPT_PREFIXES):
         return None
     # 会话里记着的账号可能已经不存在了（用户按使用说明清过 users.json、
     # 或换了 data 目录）。这种"幽灵登录"要退回游客，否则界面显示着一个
@@ -821,7 +823,7 @@ def require_ai_config():
     # 拦到"平台配置页"——而平台 Key 只有站长能填。
     if username and user_ai_config(username):
         return None
-    if app.config.get('PORTABLE_OFFLINE') or ai_config_status()['configured'] or setup_is_skipped(username):
+    if not server_mode() or app.config.get('PORTABLE_OFFLINE') or ai_config_status()['configured'] or setup_is_skipped(username):
         return None
     return redirect(url_for('setup_wizard'))
 
@@ -1698,6 +1700,10 @@ def chapter(chapter_id):
         index = courses.index(course)
         unlock = get_unlock_status(courses,completed_kps,mode)
         labs = {}
+        if chapter_id==216:
+            labs['project']=dict(
+                question="实现 route，返回 'stop'（无权）、'human'（人工）或 'review'（等待审批）。只写函数，不用打印。",
+                code_starter="def route(owner_ok, custom, days):\n    # 先检查订单归属，再判断定制品及签收天数\n    return 'review'\n")
         for i,k in enumerate(course['knowledge_points']):
             if k.get('lab') or k.get('sample'):
                 labs['k'+str(i)] = k.get('lab') or {'code_starter':k['sample'],'question':k['check']}

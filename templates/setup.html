@@ -358,7 +358,7 @@ button.mini:hover{background:rgba(0,212,255,.12)}
   }
 
   // 已经配好模型的话，直接从第二步开始（用户可能只想改配置）
-  if (configured) {
+  if (configured || ({{ (not server_mode)|tojson }} && location.hash === '#model')) {
     $('side-1').classList.add('done');
     $('side-1').querySelector('.no').textContent = '✓';
     step(2);
@@ -495,6 +495,8 @@ button.mini:hover{background:rgba(0,212,255,.12)}
 
   // 服务商预设（顶部「一键填好」小按钮与下方预设按钮共用一个处理函数）
   function applyPreset(b) {
+    if($('cfg-url').value !== b.dataset.url)$('cfg-key').value='';
+    if(b.dataset.url==='http://localhost:11434/v1')$('cfg-key').value='ollama';
     $('cfg-url').value = b.dataset.url;
     $('cfg-model').value = b.dataset.model;
     $('cfg-key').focus();
@@ -503,6 +505,9 @@ button.mini:hover{background:rgba(0,212,255,.12)}
     b.addEventListener('click', function () { applyPreset(b); });
   });
 
+  $('cfg-url').addEventListener('input',function(){
+    if($('cfg-key').value==='ollama')$('cfg-key').value='';
+  });
   function collect() {
     return {
       base_url: $('cfg-url').value.trim(),

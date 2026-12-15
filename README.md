@@ -2,6 +2,8 @@
 
 [访问官网](https://jscjscjscjscjsc.github.io/python-xuexiji/) · [下载 Windows 即用版](https://github.com/jscjscjscjscjsc/python-xuexiji/releases/latest/download/PyMaster-Windows-x64.zip) · [下载源码](https://github.com/jscjscjscjscjsc/python-xuexiji/releases/latest/download/PyMaster-source.zip)
 
+首次启动会播放开场动画，可以跳过或在首页重播。首页直接选三阶段内置教材，打开任意一章无需创建新课。右上角「模型配置」接入云端模型或本机已启动的 Ollama。「AI 生成课件」可独立创建其他主题的书。
+
 将 Windows x64 即用版完整解压到可写目录，双击 `0-启动PyMaster.bat`。包内自带 Python 3.12 和课程依赖，浏览器自动打开本机地址。关闭终端窗口可以停止服务。请勿把开发服务直接暴露到公网。
 
 ![学习空间](docs/launch/home.webp)

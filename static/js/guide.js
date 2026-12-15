@@ -8,13 +8,73 @@
    const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(65000)});
    const d=await r.json();if(!r.ok)throw Error(d.error||'请求失败');return d;
  }
+ if($('journal')){
+   const bookKey='pymaster.journal:'+data.user+':';
+   const update=()=>{
+     const records=[];
+     for(let i=1;i<=16;i++){
+       const s=localStorage.getItem(bookKey+i);
+       if(s?.trim())records.push('## Day '+i+'\n\n'+s);
+     }
+     $('entries').textContent='本机已记录 '+records.length+' / 16 天';
+     return records;
+   };
+   const slot=bookKey+(Number(data.id)-200);
+   $('journal').value=localStorage.getItem(slot)||'';update();
+   $('journal').oninput=()=>{try{localStorage.setItem(slot,$('journal').value);update()}catch{$('entries').textContent='保存失败，请先复制内容'}};
+   $('journalExport').onclick=()=>{
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(new Blob(['# 订单售后智能体 · 项目手册\n\n'+update().join('\n\n')],{type:'text/markdown;charset=utf-8'}));
+     a.download='Agent-项目手册.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   };
+ }
+ const cases=[
+   ['非本人订单','False, False, 3','stop'],['非本人定制单','False, True, 2','stop'],
+   ['定制商品','True, True, 3','human'],['签收当天','True, False, 0','review'],
+   ['刚好七天','True, False, 7','review'],['超过七天','True, False, 8','human'],
+   ['异常日期','True, False, -1','human']
+ ];
+ function verify(output){
+   const results=output.trim().split('\n');
+   let score=0;
+   const report=cases.map(([label,args,expect],i)=>{
+     const got=results[i]?.trim();
+     if(got===expect){score++;return '✓ '+label}
+     return '× '+label+' · 得到 '+(got||'空')+'，应为 '+expect;
+   });
+   const ok=score===cases.length&&results.length===cases.length;
+   if(results.length>cases.length)report.push('请删掉函数外多余的打印。');
+   const msg='路由测试 '+score+' / '+cases.length+'\n'+report.join('\n');
+   $('checks').textContent=$('result').textContent=msg;
+   track('acceptance',ok?'pass':'路由待修正','最终验收 · 条件路由');
+   return ok;
+ }
+ const historyKey='pymaster.progress:'+data.user;
+ function track(anchor,state,title){
+   try{
+     const log=JSON.parse(localStorage.getItem(historyKey)||'{}');
+     const ch=log[data.id]??={items:{}};
+     log.last=data.id;ch.anchor=anchor;
+     if(state){
+       const prev=ch.items[anchor],ok=state==='pass';
+       const streak=ok?Math.min(5,(prev?.streak||0)+1):0;
+       const time=Date.now();
+       ch.items[anchor]={time,title,streak,error:ok?'':state,due:time+[0,1,3,7,14,30][streak]*86400000};
+     }
+     localStorage.setItem(historyKey,JSON.stringify(log));
+   }catch{}
+ }
+ const pointTitle=p=>p.querySelector('details>summary').childNodes[1]?.textContent.trim()||document.title;
  const points=[...document.querySelectorAll('.point')];
  function reveal(p){
    if(!p)return;
    if(!p.dataset.locked)p.querySelector('details').open=true;
    p.scrollIntoView({block:'start'});
  }
+ track(location.hash.slice(1)||'kp-1');
+ if(location.hash==='#acceptance')$('acceptance')?.scrollIntoView();
  points.forEach((p,i)=>{
+   p.querySelector('details').addEventListener('toggle',e=>{if(e.target.open&&(!location.hash||e.target.matches(':focus-within')))track(p.id)});
    const btn=p.querySelector('.complete'),done=read('passed'+i);
    if(done&&data.user==='guest')p.querySelector('summary span').textContent='已掌握';
    btn.onclick=async()=>{
@@ -22,8 +82,9 @@
        try{const r=await post('complete-kp',{chapter_id:data.id,kp_index:i});if(!r.success)throw Error()}
        catch{btn.textContent='进度未保存，点击重试';return}
      }
+     track(p.id,'pass',pointTitle(p));
      save('passed'+i,'1');p.querySelector('summary span').textContent='已掌握';
-     if(points[i+1]){delete points[i+1].dataset.locked;document.querySelectorAll('.leaves a')[i+1].classList.remove('locked');reveal(points[i+1])}
+     if(points[i+1]){track(points[i+1].id);delete points[i+1].dataset.locked;document.querySelectorAll('.leaves a')[i+1].classList.remove('locked');reveal(points[i+1])}
      else $('questions').scrollIntoView();
    };
  });
@@ -40,6 +101,10 @@
      catch{status.textContent='当前 AI 不可用。回答已保留，可对照讲解自查。'}finally{btn.disabled=false}
    };
  });
+ function recordLab(state){
+   const p=key?.startsWith('k')?points[Number(key.slice(1))]:null;
+   track(p?.id||'questions',state,p?pointTitle(p):document.title.split(' · ')[0]+' 章末题');
+ }
  let editor,lab,key,worker,runTimer,lintTimer,version=0,last='';
  function current(){return editor?editor.getValue():$('editor').value}
  function set(value){if(editor)editor.setValue(value);else{$('editor').value=value;changed()}}
@@ -47,7 +112,7 @@
  function prepare(){
    if(worker)return;
    worker=new Worker('/static/js/lesson_worker.js');
-   worker.onerror=()=>{closeWorker();$('result').textContent='本地内核启动失败，可直接点 AI 诊断。'};
+   worker.onerror=()=>{closeWorker();$('result').textContent=last='本地内核启动失败，正在检查代码。';if($('runner').open)$('help').click()};
    worker.postMessage({warm:true});
  }
  function changed(){
@@ -85,11 +150,19 @@
      clearTimeout(runTimer);$('execute').disabled=false;
      if(v!==version)return;
      last=d.error||d.output||'';
+     if(key==='project'){
+       if(d.error){$('result').textContent=last;track('acceptance','运行报错','最终验收 · 条件路由');$('help').click()}
+       else if(!verify(last)){last=$('result').textContent;$('help').click()}
+       return;
+     }
      const mismatch=lab.expect!=null&&last.trim()!==lab.expect.trim();
      $('result').textContent=d.error?last:(last||'无输出')+(lab.expect==null?'\n已运行，请核对题意。':mismatch?'\n预期输出\n'+lab.expect:'\n✓ 输出符合预期');
-     if(d.error||mismatch)$('help').click();
+     if(d.error||mismatch){
+       recordLab(d.error?'运行报错':'输出不符');$('help').click();
+     }else if(lab.expect!=null)recordLab('pass');
    };
-   worker.postMessage({language:'python',isolated:true,code:current()});
+   const tests=key==='project'?'\n'+cases.map(c=>'print(route('+c[1]+'))').join('\n'):'';
+   worker.postMessage({language:'python',isolated:true,code:current()+tests});
  };
  async function simulate(body){
    const trace=$('trace');trace.textContent='执行中…';$('simulate').disabled=true;

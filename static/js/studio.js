@@ -1,6 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const paths={
+  play:'M6 4l13 8-13 8z',code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  orbit:'M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0M12 2a4 10 0 1 0 0 20 4 10 0 1 0 0-20M12 11v2',
+  board:'M3 4h18v13H3zM8 21l4-4 4 4M7 13l3-4 3 2 4-4',
+  bars:'M4 19V9m8 10V4m8 15v-7',check:'M5 3h14v18H5zM8 8h8m-8 5 3 3 5-5',
   down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',arrow:'M4 12h16m-7-7 7 7-7 7',
   user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -31,7 +35,7 @@ function select(i){
   $('stage').setAttribute('aria-label','翻开 '+b.title);
   $('openBook').innerHTML=(store.notes[b.id]?'继续学习':'翻开课本')+icon('book');
 }
-select(Math.max(0,books.findIndex(b=>b.id===store.last)));
+select(0);
 $('prevBook').onclick=()=>select(current-1);
 $('nextBook').onclick=()=>select(current+1);
 function popup(title,html){
@@ -80,7 +84,7 @@ $('compose').onsubmit=e=>{
   ready(()=>createCourse().catch(e=>notice(e.message)));
 };
 function start(){
-  const b=books[current];ready(()=>volume.open(()=>readVolume(b)));
+  const b=books[current];if(b===python)return volume.open(()=>readVolume(b));ready(()=>volume.open(()=>readVolume(b)));
 }
 $('stage').onclick=$('openBook').onclick=start;
 function diagram(art){
@@ -93,8 +97,8 @@ function diagram(art){
   }).join('')+'</svg>';
 }
 let active,request;
-$('reader').onclose=()=>{request?.abort();select(current)};
-function exitReader(){$('reader').close()}
+$('reader').onclose=()=>{request?.abort();select(0)};
+function exitReader(){$('reader').close();if(location.hash==='#course')location.hash='home'}
 async function readVolume(b){
   active=b;
   if(b!==python&&!b.pages){
@@ -111,13 +115,13 @@ function render(){
   root.innerHTML='<div class="readerBar"><button id="back">'+icon('left')+' 返回空间</button><strong>'+esc(b.title)+'</strong><button id="shelf">我的书架</button></div><div id="spread"></div>';
   $('back').onclick=exitReader;$('shelf').onclick=()=>{exitReader();shelf()};
   if(b===python){
-    $('spread').innerHTML='<section class="toc"><small>PYMASTER &nbsp; / &nbsp; VOL. 01</small><h2>从 Python 到 Agent 开发</h2><p>'+b.count+' 章 · '+course.chapters.reduce((s,c)=>s+c.knowledge_count,0)+' 个知识点</p>'+course.chapters.map((c,i)=>(c.stage_order===1?'<h3 class="stageHeader" id="phase'+c.stage_id+'">0'+c.stage_id+'　'+esc(c.stage)+'</h3>':'')+'<div class="row"><span>'+(c.stage_id===3?'Day ':'')+String(c.stage_order).padStart(2,'0')+'</span><strong>'+esc(c.title)+'</strong>'+(course.unlocked[c.id]?'<button data-python="'+i+'">智能导学</button><a href="/chapter/'+c.id+'">'+(c.progress?c.progress+'%':'进入学习')+icon('right')+'</a>':'<small>待解锁</small>')+'</div>').join('')+'</section>';
+    $('spread').innerHTML='<section class="toc"><small>PYMASTER &nbsp; / &nbsp; VOL. 01</small><h2>从 Python 到 Agent 开发</h2><p>'+b.count+' 章 · '+course.chapters.reduce((s,c)=>s+c.knowledge_count,0)+' 个知识点</p>'+course.chapters.map((c,i)=>(c.stage_order===1?'<h3 class="stageHeader" id="phase'+c.stage_id+'">0'+c.stage_id+'　'+esc(c.stage)+'</h3>':'')+'<div class="row"><span>'+(c.stage_id===3?'Day ':'')+String(c.stage_order).padStart(2,'0')+'</span><strong>'+esc(c.title)+'</strong>'+(course.unlocked[c.id]?'<button data-python="'+i+'">AI 扩展课</button><a href="/chapter/'+c.id+'">'+(c.progress?c.progress+'%':'进入学习')+icon('right')+'</a>':'<small>待解锁</small>')+'</div>').join('')+'</section>';
     root.querySelector('.toc p').insertAdjacentHTML('afterend','<div class="jumpSteps"><button>Python 基础</button><button>后端基础</button><button>Agent 16 天</button></div>');
     root.querySelectorAll('.jumpSteps button').forEach((e,i)=>e.onclick=()=>$('phase'+(i+1)).scrollIntoView({block:'start'}));
     pythonVideos(root);
     root.querySelectorAll('[data-python]').forEach(btn=>btn.onclick=()=>{
-      const c=course.chapters[+btn.dataset.python];exitReader();
-      $('topic').value=c.stage+' · '+c.title+'。'+c.description+(c.stage_id===2?'。用日常类比和故障案例讲解，尽量不写代码。':'。结合订单售后 Agent 的实例和图解讲授。');$('compose').requestSubmit();
+      const c=course.chapters[+btn.dataset.python];exitReader();location.hash='create-course';
+      $('topic').value=c.stage+' · '+c.title+'。'+c.description+(c.stage_id===2?'。用日常类比和故障案例讲解，尽量不写代码。':'。结合订单售后 Agent 的实例和图解讲授。');$('topic').focus();
     });
     return;
   }

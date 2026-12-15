@@ -31,6 +31,16 @@
 </section>
 {% endfor %}
 {% if chapter.stage_id==3 %}
+<section class="demo" id="evidence"><small>DAY {{chapter.stage_order}} / 16 · 项目手册</small><h2>今天交付什么？</h2>
+<p>{{chapter.deliverable}}</p>
+<textarea id="journal" rows="5" maxlength="6000" placeholder="记录你的输入、判断依据、实际结果与下一步改进…" aria-label="项目记录"></textarea>
+<div class="line"><button id="journalExport">导出项目手册</button><a href="/chapter/216#acceptance">进入最终验收 →</a><small id="entries"></small></div></section>
+{% if chapter.id==216 %}
+<section class="demo" id="acceptance"><small>项目验收　/　条件路由</small><h2>写出你自己的决策节点</h2>
+<p>先验证归属，再处理定制品。普通订单签收 0 至 7 天含边界可进入审批，其余交给人工。修改函数，观察你写的规则在不同订单上的结果。</p>
+<button class="primary" data-lab="project">编写决策函数 · 运行 7 个用例</button>
+<div id="checks" aria-live="polite"></div></section>
+{% endif %}
 <section class="demo"><small>LANGCHAIN × LANGGRAPH</small><h2>订单售后 Agent · 项目演练</h2>
 <p>试试 A17 正常、A18 超期、A19 非本人、A20 定制品。这里只生成模拟申请，不涉及真实交易。</p>
 <div class="line"><input id="query" value="我想退货，订单是 A17" maxlength="280" aria-label="客户请求"><button id="simulate" class="primary">运行工作流</button></div>

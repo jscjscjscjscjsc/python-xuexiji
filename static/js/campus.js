@@ -16,13 +16,14 @@ function view(label,title,body,tools=''){
 function openAt(index,at){
   const book=books[index];select(index);
   if(Number.isInteger(at)){store.notes[book.id]??={log:{}};store.notes[book.id].at=at;save()}
+  if(book===python)return readVolume(book);
   ready(()=>readVolume(book));
 }
 function library(){
   view('LIBRARY &nbsp; / &nbsp; '+books.length+' 本','我的书架','<div class="shelves">'+books.map((b,i)=>{
     const n=store.notes[b.id],done=Object.values(n?.log||{}).filter(t=>t.passed).length;
     return '<button class="tome" data-id="'+i+'" style="--ink:'+b.accent+';--art:url(/static/img/studio/'+(seeds.includes(b)?b.id:'dawn')+'.webp)"><div class="jacket"><small>PYMASTER &nbsp; / &nbsp; '+String(i+1).padStart(2,'0')+'</small><strong>'+esc(b.title)+'</strong><span>'+esc(b.subject)+'</span></div><span class="bookFoot">'+(b===python?b.count+' 章':(b.plan?b.pages.filter(Boolean).length+' / ':'')+b.count+' 节 · 已通过 '+done)+' '+icon('right')+'</span></button>';
-  }).join('')+'</div>','<button id="importBook">导入课件</button><a href="#home" class="primary">＋ 新建课件</a>');
+  }).join('')+'</div>','<button id="importBook">导入课件</button><a href="#create-course" class="primary">＋ 新建课件</a>');
   space.querySelectorAll('.tome').forEach(el=>el.onclick=()=>openAt(+el.dataset.id));
   bind('importBook',importCourse);
 }
@@ -32,7 +33,13 @@ function review(){
     if(l.passed)passed++;
     if(!l.passed || !l.due || l.due<Date.now())rows.push([b,i,+j,l]);
   }));
-  view('STUDY PLAN','今日复习','<div class="sheet"><h3>'+passed+' 个知识点已通过 · '+rows.length+' 个待复习</h3><p>通过后按 1、3、7、14、30 天安排复习。答错的内容优先回顾。</p>'+rows.sort((a,b)=>Number(!!a[3].passed)-Number(!!b[3].passed)).map(([b,i,j,l])=>'<button class="row" data-book="'+i+'" data-at="'+j+'"><strong>'+esc(b.title)+' · '+esc(b.pages?.[j]?.title||'第 '+(j+1)+' 节')+'</strong>'+(l.passed?'到期复习':'继续练习')+icon('right')+'</button>').join('')+'</div>','<a href="#shelf" class="primary">打开书架</a>');
+  view('STUDY PLAN','今日复习','<div class="sheet"><h3>'+passed+' 个自建课知识点已通过 · '+rows.length+' 个待复习</h3><p>通过后按 1、3、7、14、30 天安排复习。答错的内容优先回顾。</p>'+rows.sort((a,b)=>Number(!!a[3].passed)-Number(!!b[3].passed)).map(([b,i,j,l])=>'<button class="row" data-book="'+i+'" data-at="'+j+'"><strong>'+esc(b.title)+' · '+esc(b.pages?.[j]?.title||'第 '+(j+1)+' 节')+'</strong>'+(l.passed?'到期复习':'继续练习')+icon('right')+'</button>').join('')+'</div>','<a href="#shelf" class="primary">打开书架</a>');
+  const due=coreReview();
+  if(due.length){
+    const box=document.createElement('section');box.className='sheet';
+    const title=document.createElement('h3');title.textContent='从 Python 到 Agent 开发 · '+due.length+' 项待练';
+    box.append(title,...due.map(reviewLink));space.querySelector('.sheet').before(box);
+  }
   space.querySelectorAll('[data-at]').forEach(el=>el.onclick=()=>openAt(+el.dataset.book,+el.dataset.at));
 }
 function starMap(){
@@ -158,6 +165,10 @@ async function routeCampus(){
   const path=location.hash.slice(1).split('/')[0]||'home';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+path));
   $('homeView').hidden=path!=='home';space.hidden=path==='home';space.replaceChildren();scrollTo(0,0);
+  if(path==='create-course'){
+    $('homeView').hidden=false;space.hidden=true;
+    $('creator').scrollIntoView({block:'start'});$('topic').focus({preventScroll:true});return;
+  }
   if(path==='home')return;
   if(path==='course'){library();openAt(0);return}
   const page={shelf:library,review,map:starMap,account,mentor,classroom:classroomView,lab:()=>mountLab(),glossary:async()=>{

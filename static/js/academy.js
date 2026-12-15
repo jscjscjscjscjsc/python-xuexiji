@@ -11,7 +11,7 @@ function importCourse(){
       const r=await fetch('/api/academy/extract',{method:'POST',body:form}),d=await r.json();
       if(!r.ok)throw Error(d.error);
       material=d.text;
-      location.hash='home';$('attachment').hidden=false;
+      location.hash='create-course';$('attachment').hidden=false;
       $('attachment').innerHTML='<span>'+esc(file.name)+' · '+material.length+' 字'+(d.truncated?'（已截取）':'')+' · 生成时发给模型</span><button id="detach">移除</button>';
       $('detach').onclick=()=>{material='';$('attachment').hidden=true};
       if(!$('topic').value)$('topic').value='根据导入资料制作一门循序渐进的课程';
@@ -27,6 +27,7 @@ function syncBook(doc){
     b={subject:'AI 课程',accent:'#71d8f5'};books.push(b);
   }
   Object.assign(b,doc);
+  if(typeof showPersonal==='function')showPersonal();
   if(location.hash==='#shelf')library();
   return b;
 }
@@ -172,7 +173,7 @@ async function loadAcademy(){
   for(const d of docs){
     const b=syncBook(d);
     if(d.status==='running')connectCourse(d.id,false);
-    if(store.last===b.id)select(books.indexOf(b));
+    // The hero always starts on the bundled textbook, regardless of the last generated course.
   }
   const latest=docs.find(b=>b.status==='running')||docs[0];
   if(latest)updateJob(books.find(b=>b.id===latest.id));
