@@ -13,14 +13,14 @@ from app import app
 def main():
     app.config['PORTABLE_OFFLINE']=True
     # Windows can otherwise shadow an existing listener on 0.0.0.0.
-    port=5000
-    with socket.socket() as probe:
-        try:
-            if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
-                probe.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
-            probe.bind(('127.0.0.1',port))
-        except OSError:
-            port=0
+    port=0
+    for candidate in (5000,5017):
+        with socket.socket() as probe:
+            probe.settimeout(.5)
+            if probe.connect_ex(('127.0.0.1',candidate))==0:
+                continue
+        port=candidate
+        break
     try:
         server=make_server('127.0.0.1',port,app,threaded=True)
     except (SystemExit,OSError):
