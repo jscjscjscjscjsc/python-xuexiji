@@ -106,6 +106,7 @@ import ai_review
 import access_db
 import teaching_canvas
 import classroom
+import homework
 import guga_workbench
 import game_engine as game          # 修行阁：修为的成长系统（纯推导，不持有状态）
 import coach_engine as coach
@@ -668,7 +669,7 @@ def code_exec_enabled():
 # 而旧进程还在跑同样会让页面开着（2026-09-28 那次"修了判题但线上没变"
 # 就是这么发生的：修复提交在本地，服务器上仍是旧版，谁都没看出来）。
 # 更新脚本（_rollout/rollout.py）就是拿它判断要不要回滚的。
-BUILD_TAG = '20261215-agent-v2'
+BUILD_TAG = '2.2.0'
 
 
 @app.route('/api/version')
@@ -807,7 +808,7 @@ def require_ai_config():
     只有 AI 相关的动作给出提示（课程、练习、判题、刷题都不需要模型）。
     """
     path = request.path or '/'
-    if path == '/' or path.startswith(SETUP_EXEMPT_PREFIXES):
+    if request.blueprint == 'homework' or path == '/' or path.startswith(SETUP_EXEMPT_PREFIXES):
         return None
     # 会话里记着的账号可能已经不存在了（用户按使用说明清过 users.json、
     # 或换了 data 目录）。这种"幽灵登录"要退回游客，否则界面显示着一个
@@ -1475,6 +1476,38 @@ def grade_classroom_answer(quiz, answer):
     if username:
         increment_daily_usage(username)
     return score, feedback
+
+
+def homework_model(owner, instruction, material):
+    name = owner[5:] if owner.startswith('user/') else None
+    if name and not check_daily_limit(name)[0]:
+        raise ValueError('quota')
+    client = _user_ark(name) if name else _PLATFORM_ARK
+    if not client.key:
+        raise ValueError('missing key')
+    result = client.complete([{'role':'system','content':instruction},
+                              {'role':'user','content':material}],max_tokens=8192 if '试卷' in instruction else 1500)
+    if name:
+        increment_daily_usage(name)
+    return result
+
+
+def homework_local():
+    return (not server_mode() and request.remote_addr in ('127.0.0.1','::1')
+            and request.host.split(':')[0] in ('localhost','127.0.0.1')
+            and not any(h in request.headers for h in ('Forwarded','X-Forwarded-For','X-Real-IP')))
+
+
+def homework_publisher():
+    lecturer = classroom_teacher()
+    if lecturer or not homework_local():
+        return lecturer
+    user = classroom_student()
+    return 'user/' + user if user else None
+
+
+app.register_blueprint(homework.make_homework(
+    _CLASSROOM, classroom_ready, homework_publisher, homework_model, homework_local))
 
 
 app.register_blueprint(classroom.make_blueprint(
@@ -6321,7 +6354,12 @@ if __name__ == '__main__':
     if not os.path.exists(WHITELIST_FILE):
         _save_whitelist({})
 
-    # 端口清理：把占着 5000 的旧实例踢掉再启动。
+    if not server_mode() and int(os.environ.get('PORT',5000)) == 5000:
+        from launch_local import main as run_local
+        run_local(app, BUILD_TAG)
+        raise SystemExit(0)
+
+    # 下面是显式配置端口的独立部署流程。
     # 注意判据必须按"端口"匹配而不是按"127.0.0.1:5000"匹配：
     # app.run 绑的是 0.0.0.0，netstat 里显示成 0.0.0.0:5000，
     # 之前的字符串判据永远匹配不上，于是清理静默失效，

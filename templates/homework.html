@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{'AI 出卷' if manager else problem.title}} · PyMaster</title>
+{% if manager %}<link rel="stylesheet" href="/static/css/homework.css?v=paper1">{% else %}<style>{{assets.css|safe}}</style>{% endif %}
+</head>
+<body>
+<header><div class="wrap"><strong><svg width="30" viewBox="0 0 40 40" aria-hidden="true"><path fill="#4c8eff" d="M2 10 19 2l18 8-17 9z"/><path fill="#78dfff" d="M2 14l16 8v16L2 29z"/><path fill="#397aff" d="m22 22 15-8v8l-15 8z"/><path fill="#b3eeff" d="m22 33 8-4v5l-8 4z"/></svg>PyMaster</strong><span>试卷中心</span>
+{% if manager %}<button class="end" id="library" type="button">我的试卷</button><a href="/dashboard#classroom">返回课堂</a>{% else %}<span class="end" id="draftState">Python 3</span>{% endif %}</div></header>
+<main class="wrap">
+{% if manager %}
+{% if access %}
+<div id="maker" class="maker">
+<form id="publish" data-cloud="{{1 if cloud else 0}}">
+<div id="composer"><div class="glint">✦</div><h1>想出一张什么样的卷子？</h1>
+<div class="inputbox">
+<button type="button" id="attachment" hidden aria-label="移除试卷"></button><textarea id="goal" rows="4" maxlength="4000" aria-label="描述试卷要求" placeholder="例如，给零基础学生出一张 Python 列表测验，5 道选择、2 道编程，满分 100 分，难度由浅入深。"></textarea>
+<div class="bar"><button id="import" type="button"><svg viewBox="0 0 24 24" width="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>导入试卷</button>
+<input hidden id="file" type="file" accept=".txt,.md,.docx,.pptx,.pdf,.py">
+<button id="generate" class="primary" type="submit">✦　生成试卷</button></div></div>
+<div id="message" role="status"></div></div>
+<div id="preview" hidden><div class="bar"><button id="back" type="button">← 修改要求</button><button id="release" type="button" class="primary">{{'一键云端发布' if cloud else '一键公网发布' if local else '发布试卷'}}</button></div>
+<div id="paper"></div></div>
+</form></div>
+<aside id="history" hidden><section><div class="bar"><h2 id="historyTitle">已发布</h2>{% if cloud %}<button id="archive">本机历史</button>{% endif %}<button id="reload">刷新</button></div>
+{% if local %}<button id="share">开启局域网分享</button>{% endif %}
+<div id="connection" role="status" hidden></div>
+<p id="scope"></p><p class="privacy">{{'仅此浏览器和当前地址可查看本次发布的成绩。请勿清除数据，长期使用建议先登录。' if local and not lecturer else '只有发布账号可查看全班提交。'}}</p><div id="tasks"></div></section>
+<section id="report" hidden><div class="bar"><h2 id="reportTitle"></h2><button id="refresh">刷新成绩</button></div><div id="answers"></div></section></aside>
+{% else %}<section><h1>讲师工作区</h1><p>请使用讲师账号登录，或通过老师分享的链接直接进入作业。</p><a href="/login">登录 PyMaster →</a></section>{% endif %}
+{% else %}
+{% if problem.questions %}
+<div class="exam solve"><div class="bar"><h1>{{problem.title}}</h1><small>{{problem.questions|length}} 题 · {{problem.total}} 分</small></div>
+<form data-closed="{{1 if closed else 0}}" id="exam" data-cloud="{{1 if cloud_student else 0}}" data-id="{{task}}">
+{% for q in problem.questions %}<section class="question" data-kind="{{q.kind}}"><small>第 {{loop.index}} 题　{{q.kind}} · {{q.points}} 分</small><h3 class="prose">{{q.text}}</h3>
+{% if q.options %}{% set number=loop.index %}
+{% for option in q.options %}<label class="option"><input type="{{'checkbox' if q.kind=='多选' else 'radio'}}" name="q{{number}}" value="{{'ABCDEFGHIJKL'[loop.index0]}}"><span>{{'ABCDEFGHIJKL'[loop.index0]}}. {{option}}</span></label>{% endfor %}
+{% else %}<textarea spellcheck="false" rows="{{9 if q.kind=='编程' else 3}}" maxlength="8000" aria-label="第 {{loop.index}} 题答案">{{q.starter}}</textarea>
+{% if q.kind=='编程' %}<button type="button" class="try">▷ 试运行</button><pre hidden></pre>{% endif %}{% endif %}
+<div class="evaluation"></div></section>{% endfor %}
+<div class="submit"><input id="student" maxlength="60" required placeholder="学号或代号"><button class="primary">提交试卷</button></div>
+<p id="grade" role="status">每人限交一次，提交后由 AI 批改。</p><button type="button" id="status" hidden>查询提交状态</button>
+</form></div>
+{% else %}
+<div class="grid solve">
+<section><small>01　 /　 PYTHON</small><h1>{{problem.title}}</h1>
+<h3>题目描述</h3><div class="prose">{{problem.problem}}</div>
+{% if problem.example %}<h3>运行示例</h3><pre>{{problem.example}}</pre>{% endif %}
+<h3>评分标准</h3><div class="scale"><i></i><i></i><i></i></div>
+<p>正确性 60　边界处理 25　可读性 15</p>
+<p>独立作答，编辑器禁用复制、剪切、粘贴和拖放。试跑仅在浏览器执行，提交后由 AI 阅读代码评分。不要填写密码或密钥。</p>
+</section>
+<section class="desk"><div class="bar"><h2><b>&lt;/&gt;</b>　main.py</h2><button id="run">▷ 试运行</button></div>
+<div id="editor"><textarea id="code" maxlength="8000" spellcheck="false">{{problem.starter}}</textarea></div>
+<div class="bar"><h2>运行输出</h2><span id="notice" role="status"></span></div>
+<pre id="output">点击「试运行」查看输出，或直接提交。</pre>
+<form class="submit" id="submit"><input id="student" maxlength="60" required placeholder="学号或教师分配的代号" aria-label="学号或代号"><button class="primary">提交作业 ↑</button></form>
+<div id="grade" aria-live="polite">{{'作业已截止' if closed else '确认后只可提交一次。'}}</div><div id="issues"></div><button type="button" id="retryStatus" hidden>重新查询提交状态</button></section>
+</div>
+{% endif %}
+{% endif %}
+<div id="toast" role="status" hidden></div>
+</main>{% if manager %}<script src="/static/js/homework.js?v=cloud3"></script>{% else %}<script>{{assets.js|safe}}</script>{% endif %}</body></html>

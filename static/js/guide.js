@@ -92,7 +92,14 @@
  if(/^#kp-\d+$/.test(location.hash))reveal($(location.hash.slice(1)));
  document.querySelectorAll('.assess').forEach((btn,i)=>{
    const field=btn.previousElementSibling,status=btn.nextElementSibling;
-   field.value=read('text'+i)||'';field.oninput=()=>save('text'+i,field.value);
+   const point=btn.closest('.point'),exam=btn.closest('.exam');
+   const stage=Number(data.id)>=200?3:Number(data.id)>=100?2:1;
+   const oldPoints=3,questionIndex=exam?[...document.querySelectorAll('.exam')].indexOf(exam):-1;
+   const previous=point?(+point.dataset.index<oldPoints?i:null):
+     questionIndex<(stage===3?3:2)?oldPoints+questionIndex-(stage===3?1:0):null;
+   const key=stage===1?'text'+i:point?'pointText'+point.dataset.index:'examText'+questionIndex;
+   field.value=read(key)??(previous==null?'':read('text'+previous))??'';
+   field.oninput=()=>save(key,field.value);
    btn.onclick=async()=>{
      const input=field.value.trim();if(!input){status.textContent='请先写下自己的答案。';return}
      const prompt=btn.parentElement.querySelector('p,.md-content').innerText;

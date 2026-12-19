@@ -262,7 +262,11 @@ def compile_course():
             chapter['guide']='先判断「'+case+'」再沿着 '+' → '.join(k['title'] for k in pts[:3])+' 找证据。'
             chapters.append(chapter)
     assert len(chapters)==36 and len(set(c['id'] for c in chapters))==36
-    PATH.write_text(json.dumps(chapters,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    if __package__:
+        from .finish_curriculum import finish
+    else:
+        from finish_curriculum import finish
+    finish(chapters, foundation=not all(c.get('stage_id')==1 for c in old[:14]))
     print(len(chapters),sum(len(c['knowledge_points']) for c in chapters))
 if __name__=='__main__':compile_course()
 

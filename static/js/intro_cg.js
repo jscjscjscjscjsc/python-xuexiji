@@ -1616,6 +1616,12 @@
         const loader = $('#cg-loader');
         if (loader) loader.classList.add('cg-gone');
         scheduleAuto();
+        const launch = new URLSearchParams(location.search).get('launch');
+        if (location.hostname === '127.0.0.1' && /^[a-f0-9]{32}$/.test(launch)) {
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            fetch('/intro/playing/' + launch, {method:'POST', keepalive:true}).catch(()=>{});
+          }));
+        }
       }, 900);
       // 开场先给一圈水波，把"水"这件事交代清楚
       setTimeout(() => {

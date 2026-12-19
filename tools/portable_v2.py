@@ -9,7 +9,7 @@ DIST=ROOT/'dist'
 EMBED=DIST/'agent-v2-libs'
 PYZIP=ROOT/'runtime/python-embed.zip'
 SKIP={'__pycache__','.env','users.json','ai_cache.json','access.db','whitelist.json','.secret_key','classrooms.sqlite3','academy.sqlite3','daily_usage.json','direct_url.json'}
-START=b'@echo off\r\ncd /d "%~dp0"\r\nset PYTHONUTF8=1\r\n"runtime\\python\\python.exe" launch_local.py\r\nif errorlevel 1 pause\r\n'
+START=b'@echo off\r\ncd /d "%~dp0"\r\nset PYTHONUTF8=1\r\n"runtime\\python\\python.exe" launch_local.py --desktop\r\nif errorlevel 1 pause\r\n'
 def add(out,name,content):
     assert not set(Path(name).parts)&SKIP
     out.writestr('PyMaster/'+name,content)
@@ -25,8 +25,11 @@ def build(ref):
             content=git.read(p)
             add(src,p,content)
             if p.startswith(('tools/','tests/','deploy/','.github/')) or p.endswith(('.bat','.sh')):continue
-            if '/' not in p and not p.endswith(('.py','.json','.txt')) and p not in ('README.md','LICENSE'):continue
+            if '/' not in p and not p.endswith(('.py','.pyw','.json','.txt')) and p not in ('README.md','LICENSE','VERSION'):continue
             add(win,p,content)
+        commit=subprocess.check_output(['git','rev-parse',ref+'^{commit}'],cwd=ROOT).strip()
+        for archive in (src,win):
+            add(archive,'REVISION.txt',commit+b'\n')
         add(win,'0-启动PyMaster.bat',START)
         assert hashlib.sha256(PYZIP.read_bytes()).hexdigest()=='4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3'
         with zipfile.ZipFile(PYZIP) as z:

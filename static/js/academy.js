@@ -110,9 +110,9 @@ function pendingPage(b,i){
 }
 function media(target,assets,question){
   const {images=[],videos=[],source={},query=''}=assets;
-  const links='<a class="inlineLink" target="_blank" rel="noopener noreferrer" href="https://search.bilibili.com/all?keyword='+encodeURIComponent(query)+'">在 B 站搜索本节 ↗</a>';
+  const links='<a class="inlineLink" target="_blank" rel="noopener noreferrer" href="https://search.bilibili.com/all?keyword='+encodeURIComponent(query+' 完整课程 实战')+'&duration=4">在 B 站找本节长课 ↗</a>';
   target.innerHTML=(images.length?'<figure class="photo"></figure>':'')+(source.url?'<a class="inlineLink" href="'+esc(source.url)+'" rel="noopener noreferrer" target="_blank">延伸阅读 · '+esc(source.name)+' ↗</a>':'')+
-  '<div class="video"><h3>视频导学</h3><p>带着问题看 · '+esc(question)+'</p><div class="screen"></div>'+videos.map(([bv,title],i)=>'<button class="row" data-clip="'+i+'">▷ '+esc(title)+'</button>').join('')+links+'<details><summary>指定视频或时间点</summary><div class="line"><input class="assetInput" placeholder="BV 号或视频网址"><input class="assetInput" type="number" min="0" placeholder="起始秒数"><button class="smallBtn">播放</button></div></details></div>';
+  '<div class="video"><h3>视频导学 · 优先长课</h3><p>带着问题看 · '+esc(question)+'</p><div class="screen"></div>'+videos.map(([bv,title],i)=>'<button class="row" data-clip="'+i+'">▷ '+esc(title)+'</button>').join('')+links+'<details><summary>指定视频或时间点</summary><div class="line"><input class="assetInput" placeholder="BV 号或视频网址"><input class="assetInput" type="number" min="0" placeholder="起始秒数"><button class="smallBtn">播放</button></div></details></div>';
   let pic=0;
   function showPic(){
     const img=images[pic],box=target.querySelector('.photo');
@@ -128,7 +128,7 @@ function media(target,assets,question){
     const params=new URLSearchParams({bvid:id,p:page,autoplay:0,danmaku:0,t});
     target.querySelector('.screen').innerHTML='<iframe src="https://player.bilibili.com/player.html?'+params+'" title="哔哩哔哩视频" allowfullscreen></iframe><a target="_blank" rel="noopener noreferrer" class="inlineLink" href="https://www.bilibili.com/video/'+id+'/?p='+page+'&t='+t+'">原视频 ↗</a>';
   }
-  target.querySelectorAll('[data-clip]').forEach(el=>el.onclick=()=>play(videos[+el.dataset.clip][0],0,videos[+el.dataset.clip][0]==='BV1c3BeBtEm9'?2:1));
+  target.querySelectorAll('[data-clip]').forEach(el=>el.onclick=()=>play(videos[+el.dataset.clip][0],0,Number(videos[+el.dataset.clip][2])||(videos[+el.dataset.clip][0]==='BV1c3BeBtEm9'?2:1)));
   target.querySelector('details button').onclick=e=>{
     const [input,start]=target.querySelectorAll('input'),id=input.value.match(/BV[0-9A-Za-z]{10}/)?.[0];
     if(!id){input.setCustomValidity('请输入正确的 BV 号');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return}
@@ -162,7 +162,15 @@ function enrich(b,i,p){
   bind('boardBtn',()=>{sessionStorage.setItem('lesson-board',p.title);exitReader();location.hash='board'});
   bind('redo',async()=>{if(confirm('重新制作会替换本节内容。继续吗？')){await command(b,'redo',i);render()}});
   const target=$('resources');
-  if(p.assets?.query)media(target,p.assets,p.question);
+  if(p.assets?.query){
+    media(target,p.assets,p.question);
+    if(!p.assets.videoVersion){
+      const refresh=document.createElement('button');
+      refresh.className='smallBtn';refresh.textContent='重新筛选本节长课';
+      refresh.onclick=()=>mediaSearch(target,p.assets.query,b.title,b.plan?.[i]?.term);
+      target.prepend(refresh);
+    }
+  }
   else{
     target.innerHTML='<button class="row" id="findMedia">'+icon('spark')+' 联网查找配图与 B 站导学视频</button>';
     bind('findMedia',()=>mediaSearch(target,b.title+' '+p.title,b.title,{mind:'Artificial neural network',orbit:'Orbit',wave:'Sound wave'}[b.id]||b.plan?.[i].term));
@@ -237,7 +245,7 @@ function exportLessons(b){
     if(name&&chapter!==name){chapter=name;text.push('## '+name)}
     text.push('### '+(i+1)+' · '+p.title,p.body,'**实例**',p.example,'**练习**',p.question,p.practice||'',p.pitfall?'**易错点** '+p.pitfall:'');
     if(p.assets?.source?.url)text.push('阅读资料 '+p.assets.source.url);
-    for(const [id,title] of p.assets?.videos||[])text.push(title+' https://www.bilibili.com/video/'+id+'/');
+    for(const [id,title,part] of p.assets?.videos||[])text.push(title+' https://www.bilibili.com/video/'+id+'/?p='+(part||1));
     for(const img of p.assets?.images||[])text.push('配图来源 '+img.title+' · '+img.author+' · '+img.license+' '+img.source);
   });
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text.join('\n\n')],{type:'text/markdown;charset=utf-8'}));

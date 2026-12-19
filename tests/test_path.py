@@ -30,7 +30,13 @@ class StudyPath(unittest.TestCase):
                 if result is not None:await result
             self.assertEqual(output.getvalue().strip(),ex['expect'])
         labs=[p['lab'] for c in self.courses for p in c['knowledge_points'] if p.get('lab')]
-        self.assertEqual(len(labs),30)
+        self.assertEqual(len(labs),52)
+        for c in self.courses[14:]:
+            self.assertGreaterEqual(len(c['knowledge_points']),8)
+            self.assertGreaterEqual(len(c['exercises']),8)
+            self.assertIn('case-timeline',c['knowledge_points'][0]['content'])
+            self.assertTrue(all(p['content'] and p['check'] and p['answer'] for p in c['knowledge_points']))
+            self.assertEqual(sum('lab' in p for p in c['knowledge_points']),c['stage_id']-1)
         for lab in labs:asyncio.run(check(lab))
 
     def test_workflow(self):

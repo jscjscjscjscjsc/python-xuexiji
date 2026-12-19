@@ -104,8 +104,13 @@ def configure_embedded_pth():
     stdlib_zip = next((p.name for p in BUNDLED_PY.glob('python*.zip')), '')
     for pth in BUNDLED_PY.glob('python*._pth'):
         lines = [stdlib_zip] if stdlib_zip else []
-        lines += ['.', 'Lib\\site-packages', str(ROOT), 'import site']
-        pth.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        lines += ['.', 'Lib\\site-packages', str(ROOT)]
+        if (RUNTIME / 'course_libs').is_dir():
+            lines.append('../course_libs')
+        lines.append('import site')
+        content = '\n'.join(lines) + '\n'
+        if pth.read_text(encoding='utf-8') != content:
+            pth.write_text(content, encoding='utf-8')
 
 
 def bundled_python():
@@ -177,7 +182,7 @@ def main():
     if python:
         # 每次启动都重写一次：用户把解压后的文件夹搬走/重命名后仍然能用
         configure_embedded_pth()
-        if not ensure_pip(python):
+        if not args.check and not ensure_pip(python):
             say('  ✗ 随包 Python 缺少 pip，压缩包可能不完整，请重新解压。')
             return 1
     else:

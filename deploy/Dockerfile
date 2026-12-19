@@ -16,7 +16,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /srv/pymaster
 
 # 依赖单独一层，改代码时不用重装
-COPY requirements.txt requirements-teaching.txt ./
+COPY requirements.txt requirements-agent.txt requirements-teaching.txt ./
 RUN pip install -r requirements.txt edge_tts \
  && pip install -r requirements-teaching.txt
 

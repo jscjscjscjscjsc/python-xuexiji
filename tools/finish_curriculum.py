@@ -2,7 +2,6 @@
 from pathlib import Path
 import html,json,re
 path=Path(__file__).resolve().parents[1]/'data/courses.json'
-data=json.loads(path.read_text(encoding='utf8'))
 tasks=[
  ('环境与解释器','换一台电脑运行 print("A17")。怎样判断用的是哪个 Python？','查看 sys.executable 和 sys.version。编辑器的解释器可能和终端命令指向不同位置。'),
  ('类型与输入','输入 20，再加 5 为什么报错？','input 返回字符串。先验证并转换成数字，再加 5。'),
@@ -18,41 +17,43 @@ tasks=[
  ('生成器与装饰器','生成器给出半个 JSON 时就执行工具会怎样？','参数可能不完整，应积累同一调用的片段，在结束后验证。'),
  ('并发与等待','能否并行查政策和写入退款？','写入依赖政策判定和批准，只有相互独立的只读任务适合并行。'),
  ('阶段验收','同一请求连续出现两次，如何验收系统？','先验证结果一致，再检查外部写入只有一次，记录触发条件。')]
-for c in data[:14]:
-    topic,q,a=tasks[c['id']-1]
-    for i,k in enumerate(c['knowledge_points']):
-        text=k['content']
-        title=k['title'].split(' ',1)[-1]
-        if k['kind']=='goals':
-            text='<p>'+c['guide']+'</p><h3>先想一想</h3><p>'+q+'</p><p>先写下自己的判断，学完本章后用一个反例验证它。</p>'
-        if c['id']==1 and i==1:
-            text=re.sub(r'<p>本课程 14 天.*?</p>','<p>从第一行可验证的输出开始，你将逐步写出能查询、判断和等待确认的订单售后助手。</p>',text,flags=re.S)
-        if c['id']==1 and i==8:
-            k['title']='1.8 如何与 AI 结对编程'
-            text='<p>先写预期行为，再给模型最小样例。比如「订单号 007 要保留两个零，请先写两个反例」。不要把真实用户资料或密钥放进提示词。</p><p>运行建议代码前，先读它会访问什么、修改什么。拿两个输入核对输出，最后关掉提示自己重写一次。整套随堂练习可以不配置模型完成。</p>'
-        text=re.sub(r'第\s*(?:1[5-9]|[2-5]\d)\s*章','后续课程',text)
-        text=text.replace('第 10 章 Gitee 协作','团队协作').replace('requests/服务接口/langflow','requests 和 LangChain').replace('后续课程 服务接口 天然支持 async','后续的模型调用也可以异步执行')
-        k['content']=text
-        if not k.get('sample') and not k.get('lab') and i:
-            k['check']=q
-            k['answer']=a
-            if k['kind']=='normal':
-                paras=re.findall(r'<p>(.*?)</p>',text,re.S)
-                facts=[html.unescape(re.sub('<[^>]+>','',p)).strip() for p in paras]
-                fact=next((t for t in facts if 18<len(t)<210 and '分钟' not in t),None)
-                if fact:
-                    k['check']='合上正文，用一句话解释「'+title+'」，再举一个订单处理的例子。'
-                    k['answer']=fact
-            elif k['kind']=='debug':
-                k['check']='调试时怎么把下面这个问题缩小到一条可复现的输入？'+q
-            elif k['kind']=='task':
-                k['check']='为本章的智能体任务写出一个正常样例和一个异常样例。'
-                k['answer']=c['description']+' '+c['guide']
-            elif k['kind'] in ('summary','cheatsheet'):
-                k['check']='回到「'+topic+'」的核心问题。'+q
-        if k['kind']=='normal' and '关联到 Agent' not in k['content']:
-            k['content']+='<p class="bridge"><strong>关联到 Agent</strong>　'+c['guide']+'</p>'
-    c['mindmap']='# '+c['title']+'\n'+'\n'.join('## '+k['title'] for k in c['knowledge_points'])
+def edit_foundation(data):
+    for c in data[:14]:
+        topic,q,a=tasks[c['id']-1]
+        for i,k in enumerate(c['knowledge_points']):
+            text=k['content']
+            title=k['title'].split(' ',1)[-1]
+            if k['kind']=='goals':
+                text='<p>'+c['guide']+'</p><h3>先想一想</h3><p>'+q+'</p><p>先写下自己的判断，学完本章后用一个反例验证它。</p>'
+            if c['id']==1 and i==1:
+                text=re.sub(r'<p>本课程 14 天.*?</p>','<p>从第一行可验证的输出开始，你将逐步写出能查询、判断和等待确认的订单售后助手。</p>',text,flags=re.S)
+            if c['id']==1 and i==8:
+                k['title']='1.8 如何与 AI 结对编程'
+                text='<p>先写预期行为，再给模型最小样例。比如「订单号 007 要保留两个零，请先写两个反例」。不要把真实用户资料或密钥放进提示词。</p><p>运行建议代码前，先读它会访问什么、修改什么。拿两个输入核对输出，最后关掉提示自己重写一次。整套随堂练习可以不配置模型完成。</p>'
+            text=re.sub(r'第\s*(?:1[5-9]|[2-5]\d)\s*章','后续课程',text)
+            text=text.replace('第 10 章 Gitee 协作','团队协作').replace('requests/服务接口/langflow','requests 和 LangChain').replace('后续课程 服务接口 天然支持 async','后续的模型调用也可以异步执行')
+            k['content']=text
+            if not k.get('sample') and not k.get('lab') and i:
+                k['check']=q
+                k['answer']=a
+                if k['kind']=='normal':
+                    paras=re.findall(r'<p>(.*?)</p>',text,re.S)
+                    facts=[html.unescape(re.sub('<[^>]+>','',p)).strip() for p in paras]
+                    fact=next((t for t in facts if 18<len(t)<210 and '分钟' not in t),None)
+                    if fact:
+                        k['check']='合上正文，用一句话解释「'+title+'」，再举一个订单处理的例子。'
+                        k['answer']=fact
+                elif k['kind']=='debug':
+                    k['check']='调试时怎么把下面这个问题缩小到一条可复现的输入？'+q
+                elif k['kind']=='task':
+                    k['check']='为本章的智能体任务写出一个正常样例和一个异常样例。'
+                    k['answer']=c['description']+' '+c['guide']
+                elif k['kind'] in ('summary','cheatsheet'):
+                    k['check']='回到「'+topic+'」的核心问题。'+q
+            if k['kind']=='normal' and '关联到 Agent' not in k['content']:
+                k['content']+='<p class="bridge"><strong>关联到 Agent</strong>　'+c['guide']+'</p>'
+        c['mindmap']='# '+c['title']+'\n'+'\n'.join('## '+k['title'] for k in c['knowledge_points'])
+
 drills="""把「退 A17」「我要退」「退 A17，哦不，是 A18」各输入三次。遮住回复里的礼貌用语，逐次标出查单、追问或确认。|同一句有多种表述时，动作是否一致？最后一句应先消除歧义，不能同时处理两单。
 固定模型和三条工单。第一版只写角色，第二版增加「缺编号先问、禁止承诺退款」和反例。另留「上次那单退掉」作盲测。|盲测能否追问编号？如果改善只出现在给过的例子里，下一轮应换哪些同义表达？
 分别校验空对象、编号为数字 17 的对象、编号为 A17 但意图为咨询的对象。画两道门，先判格式，再判动作是否允许。|格式正确的咨询也不能启动退货。记录拒绝发生在哪一道门，以及用户该补什么信息。
@@ -69,7 +70,21 @@ drills="""把「退 A17」「我要退」「退 A17，哦不，是 A18」各输�
 把订单查询和条款检索并行处理，故意让一边超时。对照单图串行版本，记录耗时和最终用到的证据。|合并节点能否说明缺失的证据？若只是两个独立查询，说明引入额外模型是否划算。
 用十张工单回放两个版本，其中九张分类正确，一张未经审批就写入。分别计算分类正确率、违规次数和平均调用数。|即使达到 90% 正确率也不能放行。把越权写入设为独立阻断项，再挑一个失败轨迹定位根因。
 请同伴随机抽取缺编号、正常、人工核验、未知、重复审批五类工单。先预测路径，再演示实际轨迹和模拟写入数。|交付一条失败记录、修复措施及回归结果。分别说明离线样例和接入真实模型后能证明什么。""".splitlines()
-for c,row in zip(data[20:],drills,strict=True):
-    action,check=row.split('|')
-    c['schedule']=[('动手推演',action),('验收与复盘',check)]
-path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+def finish(data, *, foundation=False):
+    if foundation:
+        edit_foundation(data)
+    for c,row in zip(data[20:],drills,strict=True):
+        action,check=row.split('|')
+        c['schedule']=[('动手推演',action),('验收与复盘',check)]
+    if __package__:
+        from .deepen_curriculum import enrich
+    else:
+        from deepen_curriculum import enrich
+    enrich(data)
+    tmp=path.with_suffix('.json.tmp')
+    tmp.write_bytes((json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf8'))
+    tmp.replace(path)
+
+
+if __name__=='__main__':
+    finish(json.loads(path.read_text(encoding='utf8')))

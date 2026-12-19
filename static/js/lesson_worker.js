@@ -2,7 +2,21 @@
 let python,log='';
 async function engine(){
   if(python)return python;
-  const indexURL=new URL('../vendor/pyodide/',self.location.href).href;
+  let indexURL=new URL('../vendor/pyodide/',self.location.href).href;
+  if(self.location.search==='?homework=public'){
+    const cdns=['fastly.jsdelivr.net','testingcf.jsdelivr.net','cdn.jsdelivr.net'];
+    if(!self.location.hostname.match(/^(localhost|127\.0\.0\.1)$/)&&self.location.protocol!=='https:'){
+      throw new Error('需要 HTTPS 才能加载在线 Python');
+    }
+    indexURL=await Promise.any(cdns.map(async(host,i)=>{
+      await new Promise(r=>setTimeout(r,i*450));
+      const url='https://'+host+'/pyodide/v0.27.7/full/';
+      const resp=await fetch(url+'pyodide.js',{signal:AbortSignal.timeout(7000)});
+      if(!resp.ok)throw Error('无法连接 Python 运行库');
+      await resp.arrayBuffer();
+      return url;
+    }));
+  }
   importScripts(indexURL+'pyodide.js');
   python=await loadPyodide({indexURL,stdout:t=>{if(log.length<30000)log+=t+'\n'},stderr:t=>{if(log.length<30000)log+=t+'\n'}});
   return python;

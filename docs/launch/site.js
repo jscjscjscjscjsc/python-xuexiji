@@ -42,3 +42,10 @@ function draw(t){
  }
 }
 requestAnimationFrame(draw);
+
+// Show the version actually served by the latest release links.
+fetch('https://api.github.com/repos/jscjscjscjscjsc/python-xuexiji/releases/latest',{cache:'no-store'})
+  .then(r=>r.ok?r.json():null).then(release=>{
+    if(/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(release?.tag_name||'') && $('releaseVersion'))
+      $('releaseVersion').textContent=release.tag_name;
+  }).catch(()=>{});

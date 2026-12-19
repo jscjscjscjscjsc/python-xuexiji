@@ -113,10 +113,10 @@ function mentor(){
 }
 async function classroomView(){
   const code=location.hash.split('/')[1]||'';
-  view('LIVE CLASSROOM','互动课堂','<div class="split"><div class="sheet"><h3>我的课堂</h3><div id="rooms"></div>'+(course.student?'<input id="invite" maxlength="8" placeholder="输入 8 位邀请码"><button class="primary" id="joinRoom">加入课堂</button>':'')+(course.teacher?'<input id="newRoom" placeholder="新课堂名称" maxlength="70"><button class="primary" id="createRoom">创建课堂</button>':'')+'</div><div class="sheet" id="room"><h3>随堂练习</h3><p>选择课堂，查看作业与反馈。</p></div></div>','<a href="#board">教学画布 ↗</a>');
+  view('LIVE CLASSROOM','互动课堂','<div class="split"><div class="sheet"><h3>我的课堂</h3><div id="rooms"></div>'+(course.student?'<input id="invite" maxlength="8" placeholder="输入 8 位邀请码"><button class="primary" id="joinRoom">加入课堂</button>':'')+(course.teacher?'<input id="newRoom" placeholder="新课堂名称" maxlength="70"><button class="primary" id="createRoom">创建课堂</button>':'')+'</div><div class="sheet" id="room"><h3>随堂练习</h3><p>选择课堂，查看作业与反馈。</p></div></div>','<a class="primary" href="/homework">AI 出卷</a><a href="#board">教学画布 ↗</a>');
   if(!course.student&&!course.teacher){
     if(/^[A-Z2-9]{8}$/i.test(code))sessionStorage.setItem('join-after-login',code);
-    $('rooms').innerHTML='<p>登录后使用邀请码加入课堂，提交作业并查看老师的反馈。</p><a class="primary" href="/login">登录 PyMaster</a>';
+    $('rooms').innerHTML='<p>学生可登录后通过邀请码加入课堂。出卷请点击「AI 出卷」。</p><a class="primary" href="/login">登录 PyMaster</a>';
     return;
   }
   const base='/api/classrooms';

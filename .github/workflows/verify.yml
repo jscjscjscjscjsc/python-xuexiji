@@ -1,0 +1,90 @@
+name: Verify and release PyMaster
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: '1'
+      PYMASTER_NO_BROWSER: '1'
+      PYMASTER_AI_CACHE: '0'
+      PYMASTER_DATA_DIR: ${{ github.workspace }}/dist/test-data
+      LOCALAPPDATA: ${{ github.workspace }}/dist/test-user
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt pytest requests -r deploy/requirements-exams.txt
+      - name: Isolated tests including local exam service
+        run: python -m pytest -q tests
+      - name: Check browser scripts
+        run: |
+          foreach ($file in 'volume','studio','intro_cg','academy','homework','exam_sw','lesson_worker','guide') {
+            node --check "static/js/$file.js"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build Windows bundle and source from the tested commit
+        run: |
+          New-Item -ItemType Directory -Force runtime | Out-Null
+          Invoke-WebRequest 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip' -OutFile runtime/python-embed.zip
+          python -m pip install --only-binary=:all: --no-compile -r requirements.txt --target dist/agent-v2-libs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/portable_v2.py HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/verify_portable.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pymaster-packages
+          path: |
+            dist/PyMaster-source.zip
+            dist/PyMaster-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency: pymaster-publish
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pymaster-packages
+      - name: Publish verified packages for a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          version="$(unzip -p PyMaster-source.zip PyMaster/VERSION | tr -d '\r\n')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for pkg in PyMaster-*.zip; do
+            test "$(unzip -p "$pkg" PyMaster/REVISION.txt)" = "$GITHUB_SHA"
+          done
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo 'A newer commit is being verified.'
+            exit 0
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'Version already exists. No release was overwritten.'
+            exit 0
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" --latest \
+            --title "PyMaster $version" --notes "Windows x64 解压后双击 0-启动PyMaster.bat。源码和即用版来自同一测试提交 $GITHUB_SHA。模型配置和云端发布凭据由使用者自行提供。" \
+            PyMaster-Windows-x64.zip PyMaster-source.zip SHA256SUMS.txt

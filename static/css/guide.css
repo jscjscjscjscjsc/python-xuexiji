@@ -33,3 +33,16 @@ pre{overflow:auto}.md-content pre{white-space:pre;overflow-x:auto}
 #journalExport{border:1px solid #558ac6;border-radius:8px;padding:8px 12px}
 #evidence a{color:var(--blue)}#checks{white-space:pre-line;color:#a3deff;margin-top:12px}
 #acceptance .primary{margin:14px 0}
+
+.md-content .case-timeline,.md-content .case-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:18px 0;list-style:none;gap:12px;counter-reset:step}
+.md-content .case-timeline li,.md-content .case-flow li{position:relative;min-width:0;padding:14px 12px;border:1px solid #325379;border-radius:12px;background:linear-gradient(155deg,#142b4b,#0b172a);font-size:14px;line-height:1.7;overflow-wrap:anywhere;margin:0;counter-increment:step}
+.case-timeline li:before,.case-flow li:before{content:'0' counter(step);display:block;font:600 12px monospace;color:#81d6ff;margin-bottom:7px}
+.case-timeline li+li:after,.case-flow li+li:after{position:absolute;content:'→';top:43%;left:-15px;color:#8ccfff}
+.case-timeline li:last-child,.case-flow li:last-child{border-color:#337b7d}
+.case-review dt{color:#8ad4ff;font-weight:600;margin-top:14px}.case-review dd{margin:5px 0}
+@media(max-width:1120px){
+.md-content .case-timeline,.md-content .case-flow{grid-template-columns:1fr}
+.md-content .case-timeline li,.md-content .case-flow li{padding:10px 14px 10px 46px}
+.case-timeline li:before,.case-flow li:before{position:absolute;top:15px;left:14px}
+.case-timeline li+li:after,.case-flow li+li:after{content:'↓';top:-20px;left:19px}
+}
