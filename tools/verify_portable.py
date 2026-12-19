@@ -33,8 +33,13 @@ def verify():
             assert hashlib.sha256(path.read_bytes()).hexdigest()==expected
             with zipfile.ZipFile(path) as z:
                 assert not z.testzip()
-                assert not any(Path(n).suffix in {'.sqlite3','.db','.pem','.key'} or
-                               Path(n).name in {'.env','users.json','exam-cloud.json','service.json'} for n in z.namelist())
+                for n in z.namelist():
+                    if n == 'PyMaster/runtime/python/Lib/site-packages/certifi/cacert.pem':
+                        ca=z.read(n)
+                        assert b'-----BEGIN CERTIFICATE-----' in ca and b'PRIVATE KEY' not in ca
+                        continue
+                    assert Path(n).suffix.lower() not in {'.sqlite3','.db','.pem','.key','.pfx','.p12'}, n
+                    assert Path(n).name.lower() not in {'.env','users.json','exam-cloud.json','service.json'}, n
                 if 'Windows' in name:
                     assert b'--desktop' in z.read('PyMaster/0-启动PyMaster.bat')
                     z.extractall(td)
